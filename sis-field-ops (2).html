@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ SIS FIELD OPS // BOMB SQUAD TERMINAL</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Bebas+Neue&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030308;--panel:#0a0a12;--card:#10101a;--card2:#181825;
+  --border:#22223a;--faint:#141420;
+  --fire:#ff4400;--ember:#ff8800;--gold:#ffcc00;
+  --green:#22ff77;--blue:#00aaff;--purple:#aa44ff;--red:#ff2255;
+  --cyan:#00ffdd;--magic:#ff44cc;
+  --text:#dde0e8;--dim:#66687a;--dimmer:#2a2a3a;
+  --font:'JetBrains Mono',monospace;--display:'Bebas Neue',cursive;--fancy:'Cinzel',serif;
+  --glow-fire:0 0 20px rgba(255,68,0,.4);--glow-gold:0 0 20px rgba(255,204,0,.35);
+  --glow-green:0 0 20px rgba(34,255,119,.3);--glow-cyan:0 0 20px rgba(0,255,221,.3);
+  --glow-magic:0 0 20px rgba(255,68,204,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;
+  min-height:100vh;overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -5%,rgba(255,68,0,.09),transparent),
+    radial-gradient(ellipse 50% 50% at 90% 50%,rgba(170,68,255,.05),transparent),
+    radial-gradient(ellipse 40% 40% at 10% 80%,rgba(0,170,255,.04),transparent);
+}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.04) 3px,rgba(0,0,0,.04) 4px)}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:#05050f}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--fire),var(--purple));border-radius:2px}
+
+/* ── CANVAS PARTICLES ── */
+#particle-canvas{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.7}
+
+/* ── MODAL ── */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;z-index:9990;backdrop-filter:blur(8px)}
+.modal-box{background:var(--panel);border:1px solid rgba(255,68,0,.4);border-radius:8px;padding:38px;max-width:460px;width:92%;
+  box-shadow:var(--glow-fire),0 0 80px rgba(255,68,0,.1),inset 0 1px 0 rgba(255,255,255,.04);position:relative;overflow:hidden}
+.modal-box::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,68,0,.08),transparent 70%);pointer-events:none}
+.modal-logo{font-family:var(--display);font-size:46px;color:var(--fire);letter-spacing:5px;line-height:1;margin-bottom:2px;
+  text-shadow:var(--glow-fire)}
+.modal-sub-logo{font-size:9px;color:var(--dim);letter-spacing:4px;text-transform:uppercase;margin-bottom:26px}
+.modal-label{font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}
+.modal-input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--font);
+  font-size:14px;padding:12px 14px;border-radius:5px;outline:none;margin-bottom:14px;transition:border-color .2s,box-shadow .2s}
+.modal-input:focus{border-color:var(--fire);box-shadow:0 0 12px rgba(255,68,0,.15)}
+.modal-hint{font-size:10px;color:var(--dim);margin-bottom:22px;line-height:1.65}
+.modal-btn{width:100%;background:linear-gradient(135deg,var(--fire),var(--ember));color:#000;font-family:var(--display);
+  font-size:24px;letter-spacing:3px;padding:14px;border:none;cursor:pointer;border-radius:5px;transition:all .2s;
+  box-shadow:var(--glow-fire);font-weight:700}
+.modal-btn:hover{transform:translateY(-1px);box-shadow:0 0 35px rgba(255,68,0,.6)}
+.modal-change{background:none;border:1px solid var(--border);color:var(--dim);font-family:var(--font);font-size:10px;
+  padding:7px 14px;cursor:pointer;border-radius:4px;margin-top:10px;transition:all .2s;width:100%}
+.modal-change:hover{border-color:var(--fire);color:var(--fire)}
+
+/* ── GITHUB PANEL ── */
+#gh-panel{position:fixed;top:0;right:-420px;height:100vh;width:410px;background:var(--panel);
+  border-left:1px solid rgba(34,255,119,.25);z-index:800;transition:right .35s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;padding:24px;box-shadow:-10px 0 40px rgba(0,0,0,.6)}
+#gh-panel.open{right:0}
+.gh-panel-title{font-family:var(--display);font-size:26px;color:var(--green);letter-spacing:3px;margin-bottom:4px;
+  text-shadow:var(--glow-green)}
+.gh-panel-sub{font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:24px}
+.gh-close{position:absolute;top:18px;right:18px;background:none;border:1px solid var(--border);color:var(--dim);
+  font-family:var(--font);font-size:16px;width:32px;height:32px;cursor:pointer;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s}
+.gh-close:hover{border-color:var(--red);color:var(--red)}
+.gh-label{font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.gh-input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--font);
+  font-size:12px;padding:10px 12px;border-radius:4px;outline:none;margin-bottom:14px;transition:border-color .2s}
+.gh-input:focus{border-color:var(--green);box-shadow:var(--glow-green)}
+.gh-input[type=password]{letter-spacing:2px}
+.gh-note{font-size:10px;color:var(--dim);line-height:1.6;margin-bottom:16px;padding:10px 12px;
+  background:rgba(34,255,119,.04);border-left:2px solid rgba(34,255,119,.3);border-radius:0 4px 4px 0}
+.gh-note a{color:var(--green);text-decoration:none}
+.gh-note a:hover{text-decoration:underline}
+.gh-btn{width:100%;padding:11px;font-family:var(--display);font-size:18px;letter-spacing:2px;border:1px solid;
+  cursor:pointer;border-radius:4px;transition:all .2s;margin-bottom:8px}
+.gh-btn-sync{background:rgba(34,255,119,.1);border-color:var(--green);color:var(--green)}
+.gh-btn-sync:hover{background:rgba(34,255,119,.2);box-shadow:var(--glow-green)}
+.gh-btn-load{background:rgba(0,170,255,.08);border-color:var(--blue);color:var(--blue)}
+.gh-btn-load:hover{background:rgba(0,170,255,.18);box-shadow:var(--glow-cyan)}
+.gh-status{font-size:10px;padding:8px 12px;border-radius:4px;margin-top:8px;min-height:36px;display:flex;align-items:center;gap:8px}
+.gh-status.idle{background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--dim)}
+.gh-status.syncing{background:rgba(255,204,0,.08);border:1px solid rgba(255,204,0,.3);color:var(--gold)}
+.gh-status.ok{background:rgba(34,255,119,.08);border:1px solid rgba(34,255,119,.25);color:var(--green)}
+.gh-status.err{background:rgba(255,34,85,.08);border:1px solid rgba(255,34,85,.25);color:var(--red)}
+.gh-sep{border:none;border-top:1px solid var(--border);margin:16px 0}
+.gh-info-row{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);padding:4px 0}
+.gh-info-row span:last-child{color:var(--text)}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;animation:syncpulse 1s ease-in-out infinite}
+@keyframes syncpulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(180deg,rgba(10,10,18,.98),rgba(6,6,14,.95));
+  border-bottom:1px solid rgba(255,68,0,.15);padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  position:sticky;top:0;z-index:500;box-shadow:0 2px 30px rgba(0,0,0,.6);
+}
+.header-brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.header-brand-title{font-family:var(--display);font-size:24px;color:var(--fire);letter-spacing:4px;line-height:1;
+  text-shadow:var(--glow-fire)}
+.header-brand-sub{font-size:8px;color:var(--dim);letter-spacing:2.5px;line-height:1.4}
+.header-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hstat{display:flex;flex-direction:column;align-items:center;padding:4px 8px;background:var(--card);
+  border:1px solid var(--border);border-radius:4px;min-width:52px;transition:border-color .2s}
+.hstat:hover{border-color:rgba(255,68,0,.3)}
+.hstat-label{font-size:7px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px}
+.hstat-val{font-size:14px;font-weight:700}
+.fire-text{color:var(--fire)} .gold-text{color:var(--gold)} .green-text{color:var(--green)}
+.blue-text{color:var(--blue)} .cyan-text{color:var(--cyan)} .magic-text{color:var(--magic)}
+#live-clock{font-family:var(--display);font-size:22px;color:var(--ember);letter-spacing:3px;
+  animation:clockglow 2s ease-in-out infinite}
+@keyframes clockglow{0%,100%{text-shadow:none}50%{text-shadow:0 0 10px rgba(255,136,0,.4)}}
+.header-icon-btn{width:34px;height:34px;background:var(--card);border:1px solid var(--border);
+  border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:all .2s;color:var(--dim)}
+.header-icon-btn:hover{border-color:var(--green);color:var(--green);box-shadow:var(--glow-green)}
+.header-icon-btn.synced{border-color:rgba(34,255,119,.3);color:var(--green)}
+.header-icon-btn.syncing{animation:spingear 1s linear infinite}
+@keyframes spingear{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ── STATUS BAR ── */
+.statusbar{background:var(--panel);border-bottom:1px solid var(--border);padding:7px 16px;
+  display:flex;align-items:center;gap:6px;overflow-x:auto}
+.chip{padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1px;white-space:nowrap;border:1px solid transparent}
+.c-day{background:rgba(255,68,0,.12);border-color:rgba(255,68,0,.4);color:var(--fire)}
+.c-blk{background:rgba(255,136,0,.1);border-color:rgba(255,136,0,.35);color:var(--ember)}
+.c-xp{background:rgba(255,204,0,.1);border-color:rgba(255,204,0,.3);color:var(--gold)}
+.c-str{background:rgba(34,255,119,.07);border-color:rgba(34,255,119,.25);color:var(--green)}
+.c-wat{background:rgba(0,170,255,.07);border-color:rgba(0,170,255,.25);color:var(--blue)}
+.c-sta{background:rgba(255,68,0,.07);border-color:var(--fire);color:var(--fire)}
+
+/* ── TABS ── */
+.tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:57px;z-index:400}
+.tab{flex:1;padding:12px 6px;text-align:center;font-family:var(--display);font-size:15px;letter-spacing:2px;
+  color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--fire);border-bottom-color:var(--fire);text-shadow:0 0 8px rgba(255,68,0,.3)}
+.tab-content{display:none;padding:14px;max-width:840px;margin:0 auto}
+.tab-content.active{display:block}
+
+/* ── BLOCK BANNER ── */
+.block-banner{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--fire);
+  border-radius:0 6px 6px 0;padding:14px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+.block-banner::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,68,0,.06),transparent 70%);pointer-events:none}
+.block-banner::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--fire),var(--ember),var(--fire));
+  animation:fuseglow 2s ease-in-out infinite}
+@keyframes fuseglow{0%,100%{box-shadow:2px 0 8px rgba(255,68,0,.3)}50%{box-shadow:2px 0 16px rgba(255,68,0,.7)}}
+.block-title{font-family:var(--display);font-size:28px;letter-spacing:3px}
+.block-days{font-size:10px;color:var(--dim);margin-top:2px}
+.prog-track{height:6px;background:var(--faint);border-radius:3px;overflow:hidden;margin-top:10px}
+.prog-fill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1);
+  position:relative;overflow:hidden}
+.prog-fill::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+  animation:shimmer 2.5s ease-in-out infinite}
+@keyframes shimmer{0%{left:-100%}100%{left:200%}}
+.prog-label{font-size:9px;color:var(--dim);margin-bottom:4px;letter-spacing:1px}
+
+/* ── ANKI FACT CARD ── */
+.fact-card-wrap{margin-bottom:14px;perspective:1000px}
+.fact-card{background:var(--card2);border:1px solid var(--border);border-radius:6px;
+  padding:14px;cursor:pointer;transition:border-color .2s,box-shadow .2s;position:relative;
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1),border-color .2s,box-shadow .2s}
+.fact-card.flipped{transform:rotateY(180deg)}
+.fact-card:hover{border-color:var(--ember);box-shadow:0 0 15px rgba(255,136,0,.12)}
+.fact-front,.fact-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fact-back{position:absolute;inset:0;padding:14px;transform:rotateY(180deg);
+  background:var(--card2);border-radius:6px;display:flex;flex-direction:column}
+.fact-tag{font-size:8px;color:var(--fire);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;
+  display:flex;align-items:center;justify-content:space-between}
+.fact-cycle-hint{font-size:8px;color:var(--dimmer);letter-spacing:.5px}
+.fact-title{font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;letter-spacing:.5px}
+.fact-preview{font-size:11px;color:var(--dim);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fact-flip-hint{font-size:9px;color:var(--dimmer);margin-top:8px;letter-spacing:1px;text-align:center}
+.fact-body{font-size:11px;color:var(--dim);line-height:1.7;flex:1}
+.fact-body b{color:var(--text);font-weight:700}
+.fact-actions{display:flex;gap:8px;margin-top:12px;transform:rotateY(0)}
+.fact-btn{flex:1;padding:7px;font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:1px;
+  cursor:pointer;border-radius:4px;border:1px solid;transition:all .2s}
+.fact-btn-master{background:rgba(34,255,119,.1);border-color:var(--green);color:var(--green)}
+.fact-btn-master:hover{background:rgba(34,255,119,.2)}
+.fact-btn-review{background:rgba(255,136,0,.1);border-color:var(--ember);color:var(--ember)}
+.fact-btn-review:hover{background:rgba(255,136,0,.2)}
+.fact-progress{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:9px;color:var(--dim)}
+.fact-prog-bar{flex:1;height:4px;background:var(--faint);border-radius:2px;overflow:hidden}
+.fact-prog-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:2px;transition:width .4s}
+.mastered-badge{font-size:9px;color:var(--green);font-weight:700;letter-spacing:1px}
+
+/* ── TOGGLE ── */
+.toggle-row{display:flex;gap:8px;margin-bottom:14px}
+.tog{flex:1;padding:8px;text-align:center;font-family:var(--font);font-size:10px;font-weight:700;
+  letter-spacing:1px;cursor:pointer;border-radius:5px;border:1px solid var(--border);
+  background:var(--card);color:var(--dim);transition:all .2s}
+.tog.active{background:rgba(255,68,0,.1);border-color:var(--fire);color:var(--fire);
+  box-shadow:0 0 10px rgba(255,68,0,.1)}
+
+/* ── SESSION CARD ── */
+.session-card{background:var(--card);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden;
+  transition:border-color .3s}
+.session-card.session-done{border-color:rgba(34,255,119,.2)}
+.session-hdr{background:var(--card2);padding:11px 14px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border)}
+.session-title{font-family:var(--display);font-size:20px;letter-spacing:2px}
+.session-info{font-size:9px;color:var(--dim);margin-top:2px}
+.session-badge{font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:10px}
+.badge-armed{background:rgba(255,68,0,.1);color:var(--fire);border:1px solid rgba(255,68,0,.3)}
+.badge-done{background:rgba(34,255,119,.08);color:var(--green);border:1px solid rgba(34,255,119,.25);
+  animation:doneglow .5s ease-out}
+@keyframes doneglow{0%{box-shadow:0 0 20px rgba(34,255,119,.5)}100%{box-shadow:none}}
+.ex-list{padding:6px}
+.ex-item{display:flex;align-items:flex-start;gap:10px;padding:9px 8px;border-bottom:1px solid var(--faint);
+  cursor:pointer;border-radius:4px;transition:background .12s;user-select:none}
+.ex-item:last-child{border-bottom:none}
+.ex-item:hover{background:rgba(255,255,255,.02)}
+.ex-item.done{opacity:.5}
+.ex-item.done .ex-name{text-decoration:line-through;color:var(--dim)}
+.ex-chk{width:17px;height:17px;border:1.5px solid var(--border);border-radius:3px;flex-shrink:0;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s}
+.ex-item.done .ex-chk{background:var(--green);border-color:var(--green);color:#000;
+  box-shadow:0 0 8px rgba(34,255,119,.4)}
+.ex-body{flex:1;min-width:0}
+.ex-name{font-size:12px;font-weight:700;margin-bottom:3px}
+.ex-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:3px}
+.tag{font-size:8px;padding:2px 7px;border-radius:10px;font-weight:700;letter-spacing:.5px}
+.t-speed{background:rgba(255,68,0,.18);color:var(--fire)}
+.t-strength{background:rgba(255,34,85,.18);color:var(--red)}
+.t-core{background:rgba(0,170,255,.18);color:var(--blue)}
+.t-prehab{background:rgba(255,204,0,.15);color:var(--gold)}
+.t-stretch{background:rgba(34,255,119,.12);color:var(--green)}
+.t-warmup{background:rgba(170,68,255,.15);color:var(--purple)}
+.t-power{background:rgba(255,136,0,.18);color:var(--ember)}
+.t-circuit{background:rgba(255,204,0,.2);color:var(--gold);animation:circpulse 2s ease-in-out infinite}
+@keyframes circpulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 8px rgba(255,204,0,.3)}}
+.ex-sets{font-size:10px;color:var(--ember);font-weight:700}
+.ex-cue{font-size:10px;color:var(--dim);line-height:1.55}
+.ex-xp{font-size:9px;color:var(--gold);flex-shrink:0;margin-top:3px;font-weight:700}
+.complete-btn{width:100%;background:var(--card2);border:none;border-top:1px solid var(--border);
+  color:var(--dim);font-family:var(--display);font-size:15px;letter-spacing:2px;padding:12px;
+  cursor:pointer;transition:all .25s}
+.complete-btn:hover:not(:disabled):not(.done-btn){background:rgba(34,255,119,.06);color:var(--green)}
+.complete-btn.ready-btn{background:rgba(34,255,119,.08);color:var(--green);border-top-color:rgba(34,255,119,.2);
+  animation:readypulse 2s ease-in-out infinite}
+@keyframes readypulse{0%,100%{box-shadow:none}50%{box-shadow:inset 0 0 25px rgba(34,255,119,.07)}}
+.complete-btn.done-btn{color:rgba(34,255,119,.4);cursor:default;background:rgba(34,255,119,.04)}
+.complete-btn:disabled{cursor:not-allowed}
+
+/* ── TIMER ── */
+.timer-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px;margin-bottom:14px;
+  position:relative;overflow:hidden}
+.timer-card::before{content:'🧨';position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  font-size:40px;opacity:.05;pointer-events:none}
+.timer-label{font-size:8px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;
+  display:flex;align-items:center;gap:6px}
+.timer-blink{width:6px;height:6px;border-radius:50%;background:var(--fire);flex-shrink:0}
+.timer-blink.on{animation:tblink 1s steps(1) infinite}
+@keyframes tblink{0%{opacity:1;box-shadow:var(--glow-fire)}50%{opacity:0;box-shadow:none}}
+.timer-display{font-family:var(--display);font-size:60px;color:var(--fire);text-align:center;
+  letter-spacing:6px;margin-bottom:10px;line-height:1;transition:color .3s}
+.timer-display.running{animation:timertick 1s steps(1) infinite}
+@keyframes timertick{0%{color:var(--fire);text-shadow:var(--glow-fire)}50%{color:var(--ember);text-shadow:none}}
+.timer-display.done-flash{color:var(--green);text-shadow:var(--glow-green);animation:greenpulse .5s ease-out 3}
+@keyframes greenpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.presets{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.preset{padding:5px 10px;background:var(--card2);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--font);font-size:10px;font-weight:700;cursor:pointer;border-radius:3px;transition:all .15s}
+.preset.act{background:rgba(255,68,0,.12);border-color:var(--fire);color:var(--fire)}
+.preset:hover{border-color:var(--ember);color:var(--ember)}
+.timer-btns{display:flex;gap:8px}
+.tbtn{flex:1;padding:10px;font-family:var(--display);font-size:15px;letter-spacing:2px;border:1px solid var(--border);
+  background:var(--card2);color:var(--dim);cursor:pointer;border-radius:4px;transition:all .2s}
+.tbtn.tstart:hover,.tbtn.tstart.running{background:rgba(34,255,119,.08);border-color:var(--green);color:var(--green)}
+.tbtn.treset:hover{background:rgba(255,34,85,.08);border-color:var(--red);color:var(--red)}
+
+/* ── REST DAY ── */
+.restday{text-align:center;padding:70px 20px}
+.restday-icon{font-size:80px;margin-bottom:18px;animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.restday-title{font-family:var(--display);font-size:44px;color:var(--green);letter-spacing:4px;margin-bottom:10px;
+  text-shadow:var(--glow-green)}
+.restday-sub{color:var(--dim);line-height:1.75;max-width:340px;margin:0 auto;font-size:12px}
+
+/* ── D3 BANNER ── */
+.d3banner{background:rgba(34,255,119,.04);border:1px solid rgba(34,255,119,.2);border-radius:6px;
+  padding:12px 14px;margin-bottom:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  transition:opacity .3s;position:relative;overflow:hidden}
+.d3banner::before{content:'💊';position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:32px;opacity:.06;pointer-events:none}
+.d3banner.done-d3{opacity:.45}
+.d3-text{font-size:11px;color:var(--green);line-height:1.55}
+.d3-text b{display:block;margin-bottom:3px;font-size:12px;font-weight:800}
+.d3-btn{padding:9px 14px;background:rgba(34,255,119,.1);border:1px solid rgba(34,255,119,.25);
+  color:var(--green);font-family:var(--font);font-size:10px;font-weight:700;cursor:pointer;border-radius:4px;
+  white-space:nowrap;flex-shrink:0;transition:all .2s}
+.d3-btn:hover:not(.d3-done){background:rgba(34,255,119,.18);box-shadow:var(--glow-green)}
+.d3-btn.d3-done{opacity:.4;cursor:default}
+
+/* ── RECIPE NAV ── */
+.recipe-nav{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:3px}
+.rtab{padding:6px 12px;background:var(--card);border:1px solid var(--border);color:var(--dim);
+  font-size:10px;font-weight:700;letter-spacing:.5px;cursor:pointer;border-radius:4px;white-space:nowrap;
+  transition:all .15s}
+.rtab.active{background:rgba(255,68,0,.1);border-color:var(--fire);color:var(--fire)}
+
+/* ── RECIPE CARD ── */
+.recipe-card{background:var(--card);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.recipe-hdr{background:var(--card2);padding:12px 14px;border-bottom:1px solid var(--border)}
+.recipe-meal-type{font-size:8px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+.recipe-name{font-family:var(--display);font-size:22px;letter-spacing:2px}
+.macro-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.macro{font-size:9px;padding:2px 8px;border-radius:10px;font-weight:700}
+.m-kcal{background:rgba(255,68,0,.15);color:var(--fire)}
+.m-pro{background:rgba(0,170,255,.15);color:var(--blue)}
+.m-car{background:rgba(255,204,0,.12);color:var(--gold)}
+.m-fat{background:rgba(34,255,119,.1);color:var(--green)}
+.m-fib{background:rgba(170,68,255,.12);color:var(--purple)}
+.recipe-body{padding:12px 14px}
+.rs-title{font-size:8px;color:var(--fire);letter-spacing:2px;text-transform:uppercase;margin:10px 0 6px}
+.rs-title:first-child{margin-top:0}
+.ing-list{list-style:none}
+.ing-item{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid var(--faint);
+  cursor:pointer;user-select:none;transition:opacity .15s}
+.ing-item:last-child{border-bottom:none}
+.ing-item.used-ing{opacity:.4}
+.ing-item.used-ing .ing-text{text-decoration:line-through}
+.ing-chk{width:13px;height:13px;border:1px solid var(--border);border-radius:2px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:8px;transition:all .2s}
+.ing-item.used-ing .ing-chk{background:var(--green);border-color:var(--green);color:#000}
+.ing-amt{color:var(--ember);font-weight:700;font-size:10px;flex-shrink:0;min-width:60px}
+.ing-text{font-size:11px}
+.steps-tog{display:flex;align-items:center;justify-content:space-between;padding:9px 0 0;cursor:pointer;
+  color:var(--dim);font-size:10px;letter-spacing:1px;margin-top:6px;border-top:1px solid var(--faint);
+  transition:color .15s}
+.steps-tog:hover{color:var(--text)}
+.steps-tog .arr{transition:transform .25s}
+.steps-tog.open .arr{transform:rotate(90deg)}
+.steps-content{display:none;padding-top:8px}
+.steps-tog.open + .steps-content{display:block}
+.step-item{display:flex;gap:9px;padding:5px 0;border-bottom:1px solid var(--faint)}
+.step-item:last-child{border-bottom:none}
+.step-num{width:19px;height:19px;border-radius:50%;background:var(--fire);color:#000;
+  font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-txt{font-size:11px;color:var(--dim);line-height:1.65}
+.step-txt.warn-step{color:var(--gold);font-weight:600}
+.step-txt.danger-step{color:var(--red);font-weight:700}
+.recipe-notes{background:rgba(255,204,0,.04);border-left:2px solid var(--gold);padding:10px 12px;
+  margin-top:10px;border-radius:0 4px 4px 0;font-size:10px;color:var(--dim);line-height:1.65}
+.recipe-notes b{color:var(--gold)}
+.d3-inline{background:rgba(34,255,119,.07);border:1px solid rgba(34,255,119,.2);padding:7px 10px;
+  border-radius:4px;font-size:10px;color:var(--green);font-weight:700;margin-bottom:8px;letter-spacing:.5px}
+
+/* ── WATER ── */
+.water-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px;margin-bottom:14px}
+.water-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.water-title{font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
+.water-target{font-size:9px;color:var(--blue);font-weight:700}
+.glasses{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.glass{font-size:22px;cursor:pointer;opacity:.18;transition:all .2s;user-select:none;line-height:1}
+.glass.full{opacity:1;filter:drop-shadow(0 0 6px rgba(0,170,255,.6))}
+.glass:hover{transform:scale(1.18) translateY(-2px)}
+.water-stat{font-size:10px;color:var(--blue)}
+
+/* ── NUTRIENT BARS ── */
+.nut-section{background:var(--card);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.nut-hdr{background:var(--card2);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;transition:background .15s}
+.nut-hdr:hover{background:rgba(255,255,255,.02)}
+.nut-hdr-title{font-size:11px;font-weight:700;letter-spacing:1px}
+.nut-hdr-arr{font-size:12px;color:var(--dim);transition:transform .25s}
+.nut-hdr.open .nut-hdr-arr{transform:rotate(90deg)}
+.nut-list{padding:8px 12px;display:none}
+.nut-hdr.open + .nut-list{display:block}
+.nut-row{display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid var(--faint)}
+.nut-row:last-child{border-bottom:none}
+.nut-name{font-size:10px;color:var(--dim);width:148px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nut-track{flex:1;height:5px;background:var(--faint);border-radius:3px;overflow:hidden}
+.nut-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.nut-pct{font-size:9px;width:36px;text-align:right;flex-shrink:0;font-weight:700}
+.n-ok .nut-fill{background:linear-gradient(90deg,#22aa55,var(--green))} .n-ok .nut-pct{color:var(--green)}
+.n-over .nut-fill{background:linear-gradient(90deg,#0066aa,var(--blue))} .n-over .nut-pct{color:var(--blue)}
+.n-low .nut-fill{background:linear-gradient(90deg,#aa0033,var(--red))} .n-low .nut-pct{color:var(--red)}
+.n-warn .nut-fill{background:linear-gradient(90deg,#aa7700,var(--gold))} .n-warn .nut-pct{color:var(--gold)}
+.nut-note{font-size:8px;color:rgba(255,204,0,.6);padding:1px 0 4px 156px}
+
+/* ── INTEL TAB ── */
+.intel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.intel-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px;
+  transition:border-color .2s}
+.intel-card:hover{border-color:rgba(255,68,0,.25)}
+.intel-card-label{font-size:8px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.intel-val{font-family:var(--display);font-size:44px;letter-spacing:2px;line-height:1}
+.intel-sub{font-size:9px;color:var(--dim);margin-top:3px}
+.rank-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px;margin-bottom:14px}
+.rank-card-title{font-family:var(--display);font-size:22px;letter-spacing:2px;color:var(--fire);
+  margin-bottom:14px;text-shadow:var(--glow-fire)}
+.rank-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:5px;transition:background .15s}
+.rank-row.me{background:rgba(255,68,0,.07);border:1px solid rgba(255,68,0,.18)}
+.rank-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.rank-name{font-weight:700;font-size:12px;flex:1}
+.rank-xp-info{font-size:10px;color:var(--dim)}
+.overview-card{background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.overview-hdr{background:var(--card2);padding:11px 14px;border-bottom:1px solid var(--border)}
+.overview-hdr-title{font-family:var(--display);font-size:20px;letter-spacing:2px;color:var(--gold)}
+.overview-body{padding:14px;font-size:11px;color:var(--dim);line-height:2.1}
+.overview-body b{color:var(--text)}
+
+/* ── XP BURST NOTIFICATION ── */
+.xp-notif{position:fixed;top:72px;right:14px;background:var(--card);border:1px solid var(--gold);
+  padding:10px 18px;border-radius:5px;font-family:var(--display);font-size:17px;color:var(--gold);
+  letter-spacing:2px;z-index:9000;transform:translateX(240%);opacity:0;
+  transition:all .35s cubic-bezier(.4,0,.2,1);box-shadow:var(--glow-gold),0 8px 25px rgba(0,0,0,.5);
+  pointer-events:none}
+.xp-notif.show{transform:translateX(0);opacity:1}
+
+/* ── PROGRAM COMPLETE ── */
+.complete-screen{text-align:center;padding:60px 20px}
+.complete-icon{font-size:70px;margin-bottom:18px;animation:floaty 3s ease-in-out infinite}
+.complete-title{font-family:var(--display);font-size:44px;color:var(--gold);letter-spacing:4px;
+  margin-bottom:10px;text-shadow:var(--glow-gold)}
+.complete-sub{color:var(--dim);line-height:1.75;font-size:12px}
+
+/* ── MAGIC SPARKLE CSS ── */
+.magic-sparkle{position:fixed;pointer-events:none;z-index:9998;font-size:12px;
+  animation:sparkle-anim 1.2s ease-out forwards}
+@keyframes sparkle-anim{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-60px) scale(0)}
+}
+
+/* ── MISC ── */
+.spacer{height:40px}
+@media(max-width:480px){
+  .intel-grid{grid-template-columns:1fr 1fr}
+  .header-brand-title{font-size:20px}
+  #live-clock{font-size:18px}
+  .timer-display{font-size:46px}
+  .hstat{min-width:46px;padding:3px 6px}
+  #gh-panel{width:100vw;right:-100vw}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Particle Canvas (ambient magic layer) -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- XP Notification -->
+<div class="xp-notif" id="xp-notif">+50 XP</div>
+
+<!-- Start Date Modal -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-logo">⚡ SIS FIELD OPS</div>
+    <div class="modal-sub-logo">BOMB SQUAD TERMINAL v3.0 · MAGICAL EDITION</div>
+    <div class="modal-label">PROGRAM START DATE</div>
+    <input type="date" class="modal-input" id="start-date-input">
+    <div class="modal-hint">Set the date you began (or will begin) Day 1. The terminal auto-calculates your current day, block, and full training protocol. Set to today to start now.</div>
+    <button class="modal-btn" onclick="setStartDate()">⚡ ARM THE TIMER</button>
+    <button class="modal-change" onclick="closeModal()">← CANCEL</button>
+  </div>
+</div>
+
+<!-- GitHub Sync Panel -->
+<div id="gh-panel">
+  <button class="gh-close" onclick="toggleGhPanel()">✕</button>
+  <div class="gh-panel-title">☁ CLOUD SYNC</div>
+  <div class="gh-panel-sub">GITHUB GIST · CROSS-DEVICE PERSISTENCE</div>
+  <div class="gh-label">PERSONAL ACCESS TOKEN (PAT)</div>
+  <input type="password" class="gh-input" id="gh-pat" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+  <div class="gh-note">
+    1. Go to <a href="https://github.com/settings/tokens/new" target="_blank">github.com/settings/tokens</a><br>
+    2. Note: "SIS Field Ops" · Expiry: 90 days<br>
+    3. Scope: check <b>gist</b> only<br>
+    4. Generate token → paste here<br>
+    5. Your PAT is stored only in your browser localStorage.
+  </div>
+  <div class="gh-label">GIST ID (auto-filled after first sync)</div>
+  <input type="text" class="gh-input" id="gh-gist-id" placeholder="auto-generated on first sync">
+  <button class="gh-btn gh-btn-sync" onclick="syncToGithub()">☁ SYNC TO CLOUD</button>
+  <button class="gh-btn gh-btn-load" onclick="loadFromGithub()">⬇ LOAD FROM CLOUD</button>
+  <div class="gh-status idle" id="gh-status">
+    <span class="sync-dot" style="background:#444"></span>
+    <span>Not configured</span>
+  </div>
+  <hr class="gh-sep">
+  <div class="gh-info-row"><span>Last synced</span><span id="gh-last-sync">Never</span></div>
+  <div class="gh-info-row"><span>Gist URL</span><span><a id="gh-gist-url" href="#" target="_blank" style="color:var(--cyan);font-size:9px">—</a></span></div>
+  <div class="gh-info-row"><span>Auto-sync</span><span style="color:var(--green)">On save</span></div>
+  <hr class="gh-sep">
+  <div style="font-size:9px;color:var(--dim);line-height:1.7">
+    progress.json is saved as a <b style="color:var(--text)">secret gist</b> to your GitHub. 
+    Works across all devices — phone, laptop, desktop — just enter the same PAT and Gist ID. 
+    The Gist ID is safe to share; only the PAT grants write access.
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="header-brand" onclick="openChangeDate()">
+    <div>
+      <div class="header-brand-title">⚡ SIS FIELD OPS</div>
+      <div class="header-brand-sub">BOMB SQUAD TERMINAL · TAP TO RESET DATE</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="live-clock">00:00:00</div>
+    <div class="hstat"><div class="hstat-label">DATE</div><div class="hstat-val fire-text" id="hdr-date">—</div></div>
+    <div class="hstat"><div class="hstat-label">RANK</div><div class="hstat-val" id="hdr-rank" style="font-size:10px">RECRUIT</div></div>
+    <div class="header-icon-btn" id="gh-btn-icon" onclick="toggleGhPanel()" title="GitHub Sync">☁</div>
+  </div>
+</header>
+
+<!-- Status Bar -->
+<div class="statusbar">
+  <div class="chip c-day" id="chip-day">DAY —</div>
+  <div class="chip c-blk" id="chip-blk">BLOCK —</div>
+  <div class="chip c-xp" id="chip-xp">⚡ 0 XP</div>
+  <div class="chip c-str" id="chip-str">🔥 0 STREAK</div>
+  <div class="chip c-wat" id="chip-wat">💧 0/11</div>
+  <div class="chip c-sta" id="chip-sta">⚠️ ARMED</div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" data-tab="training" onclick="switchTab('training')">⚡ TRAINING</div>
+  <div class="tab" data-tab="nutrition" onclick="switchTab('nutrition')">🥘 NUTRITION</div>
+  <div class="tab" data-tab="intel" onclick="switchTab('intel')">📊 INTEL</div>
+</div>
+
+<!-- TRAINING TAB -->
+<div id="tab-training" class="tab-content active">
+  <div id="training-content"></div>
+</div>
+
+<!-- NUTRITION TAB -->
+<div id="tab-nutrition" class="tab-content">
+  <div class="d3banner" id="d3-banner">
+    <div class="d3-text"><b>💊 RAQUIFEROL D3 ALERT</b>2 drops with dinner. With food fat for 70–85% absorption. Fat-soluble — zero effect on empty stomach. Non-negotiable winter protocol.</div>
+    <button class="d3-btn" id="d3-btn" onclick="markD3()">MARK DONE</button>
+  </div>
+  <div class="recipe-nav" id="recipe-nav">
+    <div class="rtab active" data-rd="1" onclick="selectRecipe(1)">DAY 1 · THE ORIGINAL</div>
+    <div class="rtab" data-rd="2" onclick="selectRecipe(2)">DAY 2 · CONGEE MODE</div>
+    <div class="rtab" data-rd="3" onclick="selectRecipe(3)">DAY 3 · DESSERT BF</div>
+    <div class="rtab" data-rd="4" onclick="selectRecipe(4)">DAY 4 · POLLO DAY</div>
+    <div class="rtab" data-rd="5" onclick="selectRecipe(5)">DAY 5 · ORGAN POWER</div>
+  </div>
+  <div id="recipe-content"></div>
+  <div class="water-card">
+    <div class="water-title-row">
+      <div class="water-title">💧 HYDRATION STATUS</div>
+      <div class="water-target">TARGET: 3.7L TOTAL · 2.85L DRINKING</div>
+    </div>
+    <div class="glasses" id="water-glasses"></div>
+    <div class="water-stat" id="water-stat">0ml logged</div>
+  </div>
+  <div class="nut-section">
+    <div class="nut-hdr" onclick="toggleNut(this)"><span class="nut-hdr-title">🍳 MACROS & CORE NUTRIENTS</span><span class="nut-hdr-arr">▶</span></div>
+    <div class="nut-list" id="nut-macro"></div>
+  </div>
+  <div class="nut-section">
+    <div class="nut-hdr" onclick="toggleNut(this)"><span class="nut-hdr-title">🥦 VITAMINS (Day 1 protocol values)</span><span class="nut-hdr-arr">▶</span></div>
+    <div class="nut-list" id="nut-vit"></div>
+  </div>
+  <div class="nut-section">
+    <div class="nut-hdr" onclick="toggleNut(this)"><span class="nut-hdr-title">🪨 MINERALS (Day 1 protocol values)</span><span class="nut-hdr-arr">▶</span></div>
+    <div class="nut-list" id="nut-min"></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- INTEL TAB -->
+<div id="tab-intel" class="tab-content">
+  <div class="intel-grid">
+    <div class="intel-card"><div class="intel-card-label">PROGRAM DAY</div><div class="intel-val fire-text" id="i-day">—</div><div class="intel-sub">of 28 total</div></div>
+    <div class="intel-card"><div class="intel-card-label">CURRENT BLOCK</div><div class="intel-val" id="i-blk" style="color:var(--ember)">—</div><div class="intel-sub" id="i-blk-sub">—</div></div>
+    <div class="intel-card"><div class="intel-card-label">TOTAL XP</div><div class="intel-val gold-text" id="i-xp">0</div><div class="intel-sub">experience points</div></div>
+    <div class="intel-card"><div class="intel-card-label">STREAK</div><div class="intel-val green-text" id="i-str">0</div><div class="intel-sub">consecutive days both sessions</div></div>
+  </div>
+  <div class="rank-card">
+    <div class="rank-card-title">🏆 RANK LADDER</div>
+    <div id="rank-ladder"></div>
+  </div>
+  <div class="overview-card">
+    <div class="overview-hdr"><div class="overview-hdr-title">PROGRAM ARCHITECTURE</div></div>
+    <div class="overview-body">
+      <span style="color:var(--fire)">■</span> <b>Block 1 (Days 1–10)</b> — Neuromuscular Volume Accumulation<br>
+      <span style="color:var(--ember)">■</span> <b>Block 2 (Days 11–20)</b> — Eccentric Overload &amp; Isometric Integrity<br>
+      <span style="color:var(--gold)">■</span> <b>Block 3 (Days 21–28)</b> — Rate of Force Development &amp; Power Synthesis<br>
+      <span style="color:var(--green)">●</span> <b>AM Sessions:</b> 07:00 AM fasted — speed &amp; elasticity<br>
+      <span style="color:var(--blue)">●</span> <b>PM Sessions:</b> 06:15 PM fasted — structural density &amp; core<br>
+      <span style="color:var(--dim)">●</span> <b>Sunday:</b> Full System Shutdown — mandatory recovery<br>
+      <span style="color:var(--gold)">★</span> <b>XP:</b> 10 per exercise · 50 per session · +100 double-detonation bonus<br>
+      <span style="color:var(--cyan)">☁</span> <b>Cloud Sync:</b> GitHub Gist · tap ☁ icon to configure
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+
+<script>
+/* === RANKS & 100 SCIENCE FACTS === */
+const RANKS=[
+  {name:'RECRUIT',  xp:0,    color:'#888888',  e:'🪖'},
+  {name:'SOLDIER',  xp:200,  color:'#4499ff',  e:'⚔️'},
+  {name:'WARRIOR',  xp:600,  color:'#ff8800',  e:'🔥'},
+  {name:'VETERAN',  xp:1200, color:'#ff4400',  e:'💀'},
+  {name:'ELITE',    xp:2000, color:'#cc44ff',  e:'⚡'},
+  {name:'LEGEND',   xp:3500, color:'#ffcc00',  e:'🏆'},
+];
+
+const FACTS=[
+/* ─── ORIGINAL 20 ─── */
+{t:'TVP EXTRUSION PHYSICS',b:'The process making soja texturizada runs at 150–200°C under immense pressure. The sudden drop at the die head causes water to <b>flash-vaporize inside the material</b> — literally exploding the interior into that sponge-like structure. Same decompression physics as deep-sea diving.'},
+{t:'EGG AVIDIN TRAP',b:'Raw egg whites contain avidin — a protein that binds Biotin (B7) so tightly it causes deficiency with daily raw consumption. <b>Cooking completely denatures avidin.</b> Cooked eggs release 3× more biotin than raw. Cooking your eggs actually increases their nutritional value.'},
+{t:'ALLICIN TIMING',b:'Alliinase — the enzyme that makes garlic medically active — is <b>destroyed above 60°C instantly.</b> Garlic thrown directly into a hot pan produces zero allicin. Crush first, wait 10 minutes (allicin forms at room temp), THEN cook. Measurably more allicin every time.'},
+{t:'OATS & BETA-GLUCAN',b:'Oats are the only major cereal with significant <b>beta-glucan</b> — a viscous gel-forming carb that traps cholesterol bile acids in the gut, forcing your liver to convert blood cholesterol into replacement bile acids. Most rigorously proven dietary cholesterol-lowering mechanism in human nutrition.'},
+{t:'CARROTS: DUTCH PROPAGANDA',b:'<b>Orange carrots are a 17th-century Dutch political breeding project.</b> Original domesticated carrots from Afghanistan were purple or black. Dutch growers bred orange varieties to honor the House of Orange. Nationalist agricultural politics determined what color carrot you eat today.'},
+{t:'LYCOPENE UPGRADE',b:'Cooked tomato purée has <b>more bioavailable lycopene</b> than raw tomatoes. Heat breaks bonds between lycopene and cell-wall proteins AND converts trans-lycopene to cis-isomers that cross intestinal membranes 2–3× more efficiently. This is one case where food processing genuinely wins over raw.'},
+{t:'BETA-CAROTENE SKIN GLOW',b:'Beta-carotene from carrots deposits in <b>subcutaneous fat, giving a golden-yellow skin undertone.</b> University of St Andrews rated this coloration as more attractive than sun tan or baseline skin tone across multiple cultures. Cumulative — shows at 6–8 weeks of consistent intake.'},
+{t:'COLD PASTA SUPERPOWER',b:'Cooled cooked pasta undergoes <b>starch retrogradation</b> — amylose chains recrystallize into Type III resistant starch your digestive enzymes cannot break down. It passes to your colon as prebiotic fiber, feeding Bifidobacterium. Cold pasta has a measurably lower glycemic index than hot pasta from the same batch.'},
+{t:'SOY SAUCE: 3-DAY CHEAT',b:'Traditional fermented soy sauce takes 18 months of Maillard reactions. Argentine supermarket versions are made in <b>3–5 days</b> by dissolving soy protein in hydrochloric acid. Same amino acid profile, fraction of the flavor complexity. Pour soy sauce at pan edges to caramelize — not the center.'},
+{t:'SPINACH DECIMAL ERROR',b:'In 1870 a German chemist placed a decimal wrong, writing <b>35mg iron per 100g spinach instead of 3.5mg.</b> Error uncorrected until 1937. Popeye chose spinach in 1932 based on this false data. The myth was national fact before anyone found the mistake.'},
+{t:'NUTRITIONAL YEAST & MSG MYTH',b:'MSG panic originated from a single 1968 letter to NEJM, never replicated. Nutritional yeast\'s "cheesy" flavor comes from glutamic acid — 58.2g per kg — the <b>exact same compound as MSG.</b> Nutrileva is natural umami concentrate. The "MSG headache" is not supported by controlled studies.'},
+{t:'OATS & YOUR BRAIN',b:'<b>Avenanthramides</b> are phenolic compounds found EXCLUSIVELY in oats — no other plant has significant quantities. They cross the blood-brain barrier and modulate neuroinflammation. Oats are the only grain with demonstrably brain-specific anti-inflammatory compounds.'},
+{t:'SPRAY-DRIED MILK PHYSICS',b:'Spray-drying: liquid milk atomized into <b>10–200 micron droplets</b> sprayed into 200°C air. Each droplet spends under 0.5 seconds airborne before water evaporates, leaving hollow spheres of milk solids. Too fast for significant protein denaturation — it\'s why milk powder reconstitutes so cleanly.'},
+{t:'QUERCETIN & ZINC',b:'Onions contain quercetin (420–650mg/kg) which is anti-inflammatory AND a natural <b>zinc ionophore</b> — it physically transports zinc ions across cell membranes, measurably improving bioavailability of all zinc in your meal. Highly heat-stable compared to most polyphenols.'},
+{t:'WALNUTS & SLEEP',b:'Walnuts contain <b>melatonin (3.5mcg/kg)</b> — one of genuinely rare food sources of the sleep hormone. Also the only common nut with significant ALA Omega-3 (90.8g/kg). Human ALA→EPA/DHA conversion is only 5–15% efficient but ALA has independent anti-inflammatory signaling pathways.'},
+{t:'PEANUT VASODILATION',b:'Peanuts have the highest arginine content of any nut (30.8g/kg). Arginine → nitric oxide via eNOS → <b>vasodilation.</b> Your ergi mix peanuts have a mechanistic basis for improving blood flow to working muscles. Your bolognese garlic activates the same nitric oxide pathway through allicin.'},
+{t:'SELENIUM IN PASTA',b:'Dry pasta contains <b>63.5mcg selenium per 100g</b> — higher than most animal meats. Durum wheat concentrates selenium from soil with unusual efficiency. Your 30g pasta contributes ~19mcg selenium toward the 55mcg daily target. Most people only ever count pasta as carbs and miss this entirely.'},
+{t:'IODINE IN MILK',b:'Milk is reliable for iodine because cows receive <b>iodized feed supplements and iodine-based teat-dipping solutions.</b> Argentine goiter — visible thyroid swelling — was epidemic in Andean provinces before fortification. Mandatory iodization eliminated a visible population-level disease within one generation.'},
+{t:'RAISIN DENTAL PARADOX',b:'Despite being sweet and sticky, raisins are LESS cariogenic than most sweet snacks. Their <b>proanthocyanidins physically prevent Streptococcus mutans</b> (the cavity bacteria) from adhering to tooth enamel. Dried grape skin compounds partially override the sugar content.'},
+{t:"LIVER: NATURE'S MULTIVITAMIN",b:'Beef/chicken liver contains <b>9,442mcg Vitamin A per 100g</b> vs a 900mcg daily target. Single serving = 10× your daily requirement. Chronic daily intake → hypervitaminosis A — accumulates in fat tissue, becomes toxic over weeks. Hard cap at 1–2× per week. With great power comes great responsibility.'},
+/* ─── NEW FACTS: EXERCISE SCIENCE ─── */
+{t:'EPOC: THE AFTERBURN EFFECT',b:'After intense exercise, your body consumes <b>excess oxygen (EPOC)</b> for 12–48 hours to restore ATP, clear lactate, resynthesise glycogen, and repair contractile proteins. A 30-minute HIIT session can elevate metabolism for up to 24 hours. The calories burned "after" can equal those burned "during."'},
+{t:'PHOSPHAGEN SYSTEM',b:'Your immediate explosive energy (0–10 seconds of maximal sprint) comes entirely from <b>ATP-PCr (phosphocreatine)</b> stored in the muscle cell — no oxygen needed, no carbs needed. This system is fully restored in about 3 minutes. This is why your rest timer matters: 90s rest = 60–70% PCr restoration.'},
+{t:'GROUND REACTION FORCES',b:'During sprinting, each foot strike produces <b>3–5× your bodyweight</b> in ground reaction force. At 70kg that\'s 210–350kg landing on a single foot in under 100ms. Your Achilles tendon acts as a spring, storing ~35% of this energy elastically and returning it. This is why tendon stiffness is trainable.'},
+{t:'STRETCH-SHORTENING CYCLE',b:'The SSC is the basis of all elastic power — jump, sprint, kick. <b>Muscle pre-stretches eccentrically</b> before a rapid concentric contraction. The tendon stores strain energy during the stretch and releases it in the contraction, like a coiled spring. Pogo jumps specifically train this mechanism.'},
+{t:'HENNEMAN SIZE PRINCIPLE',b:'Motor units are recruited in strict <b>size order — slow-twitch first, then fast-twitch.</b> To access your explosive Type IIx fibers, you must first exhaust the smaller Type I and IIa units. This is why sub-maximal training never fully recruits the fast fibers — you need maximal intent or heavy load.'},
+{t:'ECCENTRIC STRENGTH ADVANTAGE',b:'Muscles can produce <b>30–40% more force eccentrically than concentrically.</b> The 5-second slow lowering in your push-ups exploits this — the lowering phase overloads the muscle beyond what a concentric rep could. One major mechanism of eccentric training: it induces more muscle damage → more repair → more growth.'},
+{t:'RATE CODING: THE VOLUME KNOB',b:'Once all motor units are recruited, the nervous system increases force by <b>increasing firing frequency</b> — the rate coding mechanism. Training at high velocities improves firing rate. This is why explosive training makes you stronger at submaximal weights: your CNS fires faster.'},
+{t:'SATELLITE CELLS & HYPERTROPHY',b:'Muscle hypertrophy requires <b>satellite cells (muscle stem cells)</b> to donate nuclei to muscle fibers. Without new nuclei, growth is limited. Exercise, especially eccentric loading, activates satellite cells. This is why progressive overload works: each training block activates another round of satellite cell donation.'},
+{t:'GLUT4 TRANSLOCATION',b:'Insulin normally triggers GLUT4 glucose transporters to move to the cell membrane. <b>Exercise achieves the same thing without insulin</b> — contracting muscle activates AMPK which translocates GLUT4 independently. Fasted training enhances this mechanism, improving insulin sensitivity by a separate pathway.'},
+{t:'REACTIVE STRENGTH INDEX',b:'RSI = jump height ÷ ground contact time. <b>Elite sprinters have RSI &gt; 3.0.</b> Your pogo jumps and broad jumps directly train this. A 20% improvement in RSI correlates strongly with improved sprint acceleration. This is the single metric that predicts explosive athletic capability most cleanly.'},
+{t:'LACTATE IS FUEL, NOT WASTE',b:'The "lactic acid burn" narrative is wrong. <b>Lactate is a high-priority fuel</b> that the heart, liver, and slow-twitch fibers preferentially consume. It\'s also a signaling molecule (lactormone) that upregulates BDNF (brain growth), PGC-1α (mitochondrial biogenesis), and angiogenesis. Fast fibers produce it; slow fibers eat it.'},
+{t:'PGC-1α: THE MASTER SWITCH',b:'PGC-1α is the transcription factor triggered by exercise that <b>drives mitochondrial biogenesis</b> — literally growing new mitochondria inside existing muscle cells. Endurance work, HIIT, and even resistance training in a fasted state all elevate PGC-1α. More mitochondria = more fat oxidation capacity = more aerobic endurance.'},
+{t:'AUTOPHAGY IN FASTED TRAINING',b:'Fasted training activates <b>autophagy</b> — the cellular housekeeping process where cells break down and recycle damaged proteins and organelles. Autophagy is suppressed by insulin. Exercising fasted (your entire protocol) maximizes autophagy activation, essentially servicing the cellular machinery while you train.'},
+{t:'HEAT SHOCK PROTEINS',b:'Exercise is a stressor that activates <b>Heat Shock Proteins (HSPs)</b> — molecular chaperones that refold damaged proteins and prevent protein aggregation. HSPs upregulated by training make muscle cells more resistant to the next bout of stress. This is a molecular basis for the principle of progressive overload.'},
+{t:'SUPERCOMPENSATION CURVE',b:'The science of timing: stress → fatigue → recovery → <b>supercompensation</b> (performance rises above baseline) → return to baseline if no new stimulus. Your 3-block periodization applies this. Block 1 plants the stress, Block 2 increases overload, Block 3 harvests peak performance from accumulated adaptations.'},
+{t:'CENTRAL GOVERNOR MODEL',b:'Dr. Tim Noakes proposed that <b>fatigue is not a physical limit but a brain-regulated protective mechanism.</b> The motor cortex reduces muscle recruitment before actual failure to protect homeostasis. This means trained athletes don\'t have more physical capacity — they have a higher override threshold. Mindset IS performance.'},
+{t:'HORMESIS: STRESS BECOMES STRENGTH',b:'<b>Hormesis</b> is the biological principle that small doses of a stressor produce beneficial adaptations. Exercise, heat exposure, fasting, even oxidative stress from food compounds — all hormetic. Too little = no adaptation. Too much = damage. Your twice-daily fasted sessions are precisely calibrated hormetic doses.'},
+{t:'DELAYED ONSET MUSCLE SORENESS',b:'DOMS peaks 24–72 hours post-exercise and is caused by <b>micro-mechanical damage to the muscle Z-lines</b> (not lactic acid — that clears in under an hour). The damage triggers an inflammatory cascade that ultimately leads to repair and hypertrophy. DOMS = confirmation of productive training stimulus.'},
+{t:'PROPRIOCEPTION & INJURY PREVENTION',b:'Proprioceptors — mechanoreceptors in muscles, tendons, and joints — <b>continuously map body position in 3D space</b> and trigger protective reflexes in under 30ms. Balance training and varied surface training improve proprioceptive sensitivity. Most ankle and knee injuries happen because the proprioceptive reflex fires too slowly.'},
+{t:'VISUALISATION IS TRAINING',b:'Mental practice activates the <b>same primary motor cortex areas</b> as physical practice — confirmed by fMRI. Athletes who visualize skill execution show measurable motor improvement without moving. 20 minutes of mental rehearsal can provide ~30–50% of the strength gains of physical practice. Visualise your sessions.'},
+{t:'FASCIA: THE MISSING ORGAN',b:'Fascia — the connective tissue web surrounding every muscle, organ, and nerve — is the body\'s <b>3D communication and force transmission network.</b> It\'s continuous from scalp to sole. Fascial stiffness contributes significantly to athletic performance. Your hip switches and stretches directly address fascial mobility.'},
+/* ─── NUTRITION SCIENCE ─── */
+{t:'LEUCINE THRESHOLD',b:'Muscle protein synthesis (MPS) is not triggered by protein intake generally — it requires a <b>leucine threshold of ~2–3g per meal.</b> Below this, MPS is subthreshold regardless of total protein. One egg contains ~0.6g leucine; your 4-egg scramble crosses the threshold. This is why dose matters, not just daily total.'},
+{t:'mTORC1: THE ANABOLIC SWITCH',b:'Leucine directly activates <b>mTORC1</b> — the master anabolic signaling complex that initiates ribosomal protein synthesis. mTORC1 is also inhibited by AMPK (low cellular energy, fasted state). This creates a strategic tension: fasted training maximizes fat oxidation, but protein post-training accelerates mTOR. You\'re doing this right.'},
+{t:'THERMIC EFFECT OF PROTEIN',b:'Protein requires <b>25–30% of its caloric value just to digest and metabolize</b> — compared to 5–10% for carbs and 0–3% for fat. At 150g protein/day (~600kcal), you burn ~150–180 additional kcal just digesting it. This is why high-protein diets feel like they accelerate weight loss without calorie restriction.'},
+{t:'GLYCOGEN SUPERCOMPENSATION',b:'After glycogen depletion (intense training), the glycogen synthase enzyme upregulates. If carbohydrate intake is timed within 30–60 minutes post-exercise, <b>glycogen stores can exceed pre-exercise levels</b> by 20–50%. This is the science behind carb timing — your post-session oat bowls and rice meals serve this function precisely.'},
+{t:'PHYTIC ACID VS IRON',b:'Oats and legumes contain <b>phytic acid</b> (phytate) which chelates iron, zinc, and calcium, reducing their absorption by 50–80% in isolation. Your lemon squeeze over the oat bowl counteracts this — Vitamin C from 15ml lemon (~14mg Vit C) converts ferric (non-absorbable) iron to ferrous (absorbable). The lemon is functional, not decorative.'},
+{t:'ZINC & TESTOSTERONE',b:'Zinc deficiency directly suppresses testosterone synthesis. <b>Testosterone requires zinc in the aromatase and 17-beta HSD enzyme systems.</b> Your daily zinc intake at 133% target (14.6mg vs 11mg) supports optimal testosterone production. This matters at 18 — your testosterone is near lifetime peak and you want full enzymatic support.'},
+{t:'MAGNESIUM IN 300 REACTIONS',b:'Magnesium is a cofactor for <b>over 300 enzymatic reactions</b> including ATP synthesis (Mg²⁺-ATP is the biologically active form), DNA replication, muscle contraction, nerve signaling, and sleep regulation. Most people are mildly deficient. Your 777mg intake at 190% target is genuinely rare and valuable.'},
+{t:'IRON IN CYTOCHROMES',b:'Iron in haemoglobin gets all the credit, but iron is equally critical in <b>cytochromes (electron transport chain)</b> — the energy-producing machinery in mitochondria. Iron-deficient cytochrome function reduces aerobic power output independent of oxygen delivery. Your 285% iron target powers both systems simultaneously.'},
+{t:'CALCIUM & MUSCLE CONTRACTION',b:'Calcium is not just for bones. During muscle contraction, calcium ions flood the sarcomere and <b>bind troponin-C, shifting tropomyosin off the actin binding site</b>, allowing myosin heads to attach and pull. Without adequate calcium, this switch doesn\'t work. Contraction literally requires calcium every single rep.'},
+{t:'VITAMIN K2 & ARTERIES',b:'Vitamin K2 (distinct from K1) activates <b>Matrix Gla Protein, which removes calcium from arterial walls</b> and directs it to bone. Your 430% Vitamin K intake (predominantly K1 from spinach) provides the Gla protein precursor. K1 can convert to K2 in the gut microbiome via bacterial metabolism.'},
+{t:'TRYPTOPHAN → SEROTONIN → MELATONIN',b:'Tryptophan (from eggs, oats, peanuts) → 5-HTP → <b>Serotonin</b> (mood, gut function) → <b>Melatonin</b> (sleep). This entire cascade is diet-dependent. Your evening meals are higher in carbohydrates which raise brain tryptophan uptake by clearing competing amino acids from plasma — a natural sleep-prep mechanism.'},
+{t:'GUT-BRAIN AXIS',b:'<b>90% of the body\'s serotonin is produced in the gut</b>, not the brain. The enteric nervous system has 500 million neurons — more than the spinal cord — and communicates bidirectionally with the brain via the vagus nerve. Your fermented soy sauce and the microbial environment shaped by your fiber intake directly affects mood chemistry.'},
+{t:'DEHYDRATION & PERFORMANCE',b:'A <b>2% reduction in body mass from dehydration</b> produces measurable decreases in strength (2%), power (3%), and endurance (10%). At 70kg, that\'s just 1.4kg of water loss. Cognitive performance — decision making, reaction time — declines even earlier. Your 11-glass water tracker is not optional.'},
+{t:'COLLAGEN SYNTHESIS & VITAMIN C',b:'Collagen — the protein in tendons, ligaments, and cartilage — requires <b>Vitamin C as a cofactor for proline and lysine hydroxylation</b> (critical structural bonds). Without Vit C, collagen fibers are weak and disorganized. Scurvy is literally collagen failure. Your lemon juice + Vit C rich foods support tendon repair between sessions.'},
+{t:'COMPLETE vs INCOMPLETE PROTEIN',b:'A "complete protein" contains all 9 essential amino acids above threshold levels. <b>TVP (soja texturizada) is technically a complete protein</b> — soy is one of the only plant complete proteins. Combined with eggs and dairy, your daily amino acid profile covers all 20 amino acids, including 9 essential ones, at full clinical doses.'},
+{t:'SODIUM-POTASSIUM PUMP',b:'Every cell membrane runs a <b>Na⁺/K⁺-ATPase pump</b> that consumes ~30% of your resting metabolic energy. This pump maintains cellular voltage (-70mV), drives nerve impulses, drives muscle contraction, and regulates cell volume. Both sodium AND potassium are required — not enemies, co-workers. Your 6,525mg potassium vs 2,251mg sodium ratio is optimal.'},
+{t:'RESISTANT STARCH TYPES',b:'Not all resistant starch is the same. <b>Type 2</b> is raw starch (uncooked oats, green banana). <b>Type 3</b> is retrograded starch (cooled cooked rice, cold pasta). Your protocol uses both: rolled oats (not puffed) for Type 2, cooled rice for Day 2 fried rice for Type 3. Different prebiotic effects on different bacterial populations.'},
+{t:'MAILLARD REACTION SPECIFICS',b:'The Maillard reaction occurs between amino acids and reducing sugars above <b>140–165°C</b>. Below this temperature, browning is enzymatic (polyphenol oxidase — apple browning) not Maillard. Your TVP sear, egg scramble crust, and chicken sear all require a dry, hot pan surface. Water in the pan suppresses surface temperature to 100°C — no Maillard.'},
+{t:'SMOKE POINT & FREE RADICALS',b:'Sunflower oil\'s smoke point is <b>~227°C</b>. Below this, it\'s stable. Above it, oxidation generates aldehydes and free radicals (especially from the linoleic acid in sunflower oil). Your recipe protocol uses small amounts of oil and never brings it to smoking. The tiny 3–5g amounts also limit total oxidative byproduct load even if some degradation occurs.'},
+/* ─── SLEEP & BRAIN ─── */
+{t:'SLOW-WAVE SLEEP & GH',b:'80–90% of daily Growth Hormone (GH) secretion occurs during <b>Stage 3 slow-wave sleep</b>, typically 0–2 hours after sleep onset. GH drives protein synthesis, fat mobilization, and tissue repair. Sleep disruption — even missing just the first sleep cycle — meaningfully reduces recovery. You train twice daily: 8 hours sleep is non-negotiable infrastructure.'},
+{t:'REM & MOTOR MEMORY',b:'During REM sleep, the hippocampus <b>replays motor sequences from the day</b> and transfers them to the motor cortex for permanent encoding. This is why a skill learned then slept on improves without further practice. Your form practice in each session consolidates overnight. Sleep is literally practice repetition — for free.'},
+{t:'SLEEP DEBT & REACTION TIME',b:'After 17 hours awake, cognitive performance is equivalent to a <b>0.05% blood alcohol level.</b> After 24 hours, it equals 0.10% — legally drunk. Reaction time degrades faster than perceived effort — you feel fine while performing dangerously. Reaction time matters directly in TKD, Judo, Muay Thai: sleep is combat preparation.'},
+{t:'MIRROR NEURONS',b:'Mirror neurons fire when you observe a movement as if you were performing it yourself. <b>Watching excellent form activates the same motor programs</b> as performing it. Study high-level TKD and Judo footage deliberately. This is not passive entertainment — it\'s neural programming that complements physical training.'},
+{t:'DELIBERATE PRACTICE',b:'K. Anders Ericsson found that expert performance comes not from hours of practice, but from <b>deliberate practice</b>: focused repetition at the edge of current ability with immediate feedback and error correction. 1 hour of deliberate drill > 10 hours of casual repetition. Apply this to your language study and martial arts training.'},
+{t:'FLOW STATE NEUROCHEMISTRY',b:'Flow state — deep focused performance — is associated with simultaneous release of <b>norepinephrine, dopamine, anandamide, serotonin, and endorphins.</b> It requires a challenge:skill ratio of approximately 4% above current capability. Your periodized training progression (each block ~slightly beyond current ability) is structurally designed to trigger flow.'},
+{t:'CAFFEINE & ADENOSINE',b:'Caffeine blocks <b>adenosine receptors</b> — adenosine is the brain\'s "fatigue signal" that accumulates during waking hours. Caffeine doesn\'t destroy adenosine; it just blocks the receptor. When caffeine clears (6-8 hours), all the accumulated adenosine binds at once — the "caffeine crash." Time your maté or coffee accordingly if you use it.'},
+{t:'NEUROPLASTICITY IN ADULTS',b:'The adult brain undergoes <b>synaptogenesis, synaptic pruning, and myelination continuously</b> — not just in childhood. Learning new languages, new movement patterns, and new instrument skills (your violin) all drive structural brain changes well into adulthood. The 50-language protocol isn\'t just linguistic — it\'s actively restructuring neural architecture.'},
+{t:'POLYPHENOLS & BDNF',b:'BDNF (Brain-Derived Neurotrophic Factor) is essentially <b>fertilizer for neurons</b> — it drives synaptogenesis, protects existing neurons, and is required for memory formation. Exercise and dietary polyphenols (from raisins, walnuts, onions, tomatoes, lemon peel) significantly increase BDNF. You\'re stacking exercise + polyphenols = BDNF double-stack every day.'},
+{t:'NOREPINEPHRINE & FOCUS',b:'Norepinephrine (NE) is the neurochemical of <b>focused attention and threat response.</b> Cold water exposure raises NE by up to 300% within minutes. NE is also elevated during intense physical training. High NE = enhanced signal-to-noise ratio in the prefrontal cortex = better learning encoding. Cold showers before study sessions have mechanistic support.'},
+/* ─── FOOD HISTORY & CULTURE ─── */
+{t:'PROTEIN: THE FIRST NUTRIENT',b:'The word "protein" was coined in 1838 by Jöns Jacob Berzelius from <b>Greek "proteios" = "of primary importance."</b> He predicted, before biochemistry could confirm it, that this class of molecule would be foundational to life. Every single cell in your body runs on protein machines. He was right.'},
+{t:'TOMATO TOXICITY MYTH',b:'Europeans refused to eat tomatoes for 200 years despite Spanish colonizers bringing them in 1519. The myth: <b>wealthy Europeans ate from pewter plates, and tomato acidity leached lead from the pewter</b> — causing actual deaths. The tomato was innocent. The pewter was the killer. Poor farmers who ate from wood plates had no problem.'},
+{t:"GARLIC IN CHEOPS' PYRAMID",b:'Ancient Egyptian records from 2500 BCE document <b>workers building the Great Pyramid of Giza being given daily garlic rations</b> for stamina and disease prevention. An inscription on the pyramid lists radishes, onions, and garlic costs. The first sports nutrition supplement in recorded history was your bolognese ingredient.'},
+{t:"YERBA MATÉ ANTIOXIDANTS",b:'Yerba maté contains more antioxidants than green tea — <b>polyphenol content of ~92mg GAE per gram</b> versus ~56mg for green tea. It also contains caffeine (50–100mg per serving), theobromine, and L-theanine. The combination produces a "focused calm" effect distinct from coffee\'s spike. Buenos Aires culturally runs on this chemistry.'},
+{t:"TVP: ARMY-DEVELOPED PROTEIN",b:'Soy protein concentrate was developed by <b>the US Army in the 1950s</b> as a shelf-stable, high-protein, low-cost ration ingredient for military supply chains. The agricultural-industrial version reached civilian markets in the 1960s. Your budget protein staple has a Cold War military logistics origin story.'},
+{t:'MAIZE: ONE BIRTHPLACE',b:'All corn/maize (including your choclo) <b>descends from a single domestication event</b> in the Balsas River valley of Mexico ~9,000 years ago. The original wild ancestor, teosinte, looks nothing like corn — it bears 6–12 kernels in a hard case. Ten thousand years of selective breeding produced the ear you drain from a can. '},
+{t:'LEMON: ORIGINAL SPORTS MEDICINE',b:'James Lind\'s 1747 controlled trial showed lemon/lime juice prevented scurvy in sailors. This was arguably the <b>first clinical nutrition intervention in history</b>, predating vitamin science by 170 years. Lemon juice was so valuable for ocean voyages that British sailors were called "limeys." Your daily lemon squeeze is historically significant.'},
+{t:'EGGS AS REFERENCE PROTEIN',b:'For decades, nutritional science used <b>whole egg as the reference protein (score = 100)</b> against which all other proteins were measured — because it contains all amino acids at exactly the proportions human tissue requires. This is why eggs outperform most supplements: evolution optimized the egg for building biological machines.'},
+{t:'RICE: HALF THE WORLD',b:'Rice provides <b>20–25% of global caloric intake</b> — more than any other single food. It feeds over 3.5 billion people as a dietary staple. Cultivated in Asia for 9,000+ years. The genetic diversity of rice varieties is so large that a single breeding program (IR8, "Miracle Rice") prevented famine for hundreds of millions in the 1960s Green Revolution.'},
+{t:"OATS: HORSE FOOD TO HIGHLAND STAPLE",b:'For most of European history, oats were considered <b>fit only for horses and Scottish highlanders</b> — Samuel Johnson\'s 1755 dictionary defined oats as "a grain which in England is given to horses, but in Scotland supports the people." Scottish nutritional science eventually vindicated the Scots and humiliated the English.'},
+/* ─── PERFORMANCE & MOVEMENT ─── */
+{t:'BLOOD FLOW RESTRICTION TRAINING',b:'BFR (occlusion training) uses a cuff to partially restrict venous outflow from a working limb. This traps metabolites (lactate, hydrogen ions), creating a hypoxic environment that triggers <b>fast-twitch fiber recruitment and mTOR activation at loads as low as 20–30% 1RM.</b> High muscle stimulus, minimal mechanical stress on tendons.'},
+{t:'TENDON MECHANOTRANSDUCTION',b:'Tendons adapt to mechanical load through <b>mechano-transduction</b> — specialized tenocyte cells convert tension signals into collagen synthesis responses. But tendons adapt 2–5× slower than muscle (collagen turnover half-life: 100+ days vs muscle protein: 7–15 days). This is why progressive loading beats sudden training spikes: tendons need lead time.'},
+{t:'BAREFOOT BIOMECHANICS',b:'Shod running promotes heel-striking; barefoot running promotes <b>forefoot/midfoot striking</b> that reduces peak impact force by 20–30%. The foot has 26 bones, 33 joints, and 100+ muscles and tendons. Shoes reduce sensory feedback to the plantar fascia and small foot muscles. Barefoot surface training enhances proprioception and foot strength.'},
+{t:'OMEGA-3 & INFLAMMATION',b:'Omega-3 fatty acids (EPA/DHA) are precursors to <b>anti-inflammatory eicosanoids (resolvins, protectins)</b> that actively resolve inflammation — they don\'t just block it like NSAIDs, they help shut it down cleanly. Your walnuts provide ALA (precursor), which 5–15% converts to EPA/DHA. Oily fish would give more, but walnuts are non-zero.'},
+{t:'THE 10,000-HOUR RULE: NUANCED',b:'Malcolm Gladwell popularized 10,000 hours from Ericsson\'s research, but <b>Ericsson himself criticized this interpretation.</b> His actual finding: elite musicians averaged 10,000 hours, but with massive individual variance. The quality of deliberate practice predicted expertise better than total hours. 100 perfect reps beats 10,000 lazy ones.'},
+{t:'TELOMERE LENGTH & EXERCISE',b:'Telomeres (DNA caps that shorten with each cell division) are <b>longer in endurance athletes</b> than age-matched sedentary controls — an average of 5–10 years younger at the cellular level. Aerobic exercise upregulates telomerase, the enzyme that repairs telomere shortening. Exercise is one of the only proven telomere-preserving interventions.'},
+{t:"COLD EXPOSURE & NOREPINEPHRINE",b:'Cold water immersion raises plasma norepinephrine by <b>200–300%</b> within minutes — significantly more than even high-intensity exercise. NE is the neurochemical of alertness, focus, and drive. It also activates brown adipose tissue thermogenesis. A cold shower before study or training is a legal, free performance enhancer with strong mechanistic support.'},
+{t:'CREATINE PHOSPHATE RESYNTHESIS',b:'After a maximal sprint, <b>PCr (phosphocreatine) is 50% replenished in ~75 seconds and 95% replenished in ~3 minutes</b> at rest. Your 90-second rest presets target ~65–70% PCr restoration — enough for substantial output in the next set without full 3-minute recovery. This is the science behind your timer presets.'},
+{t:'LACTATE THRESHOLD TRAINING',b:'The lactate threshold (LT2) is the exercise intensity above which lactate production exceeds clearance. <b>Training just below and at LT2 is the most effective zone for improving aerobic capacity.</b> Your twice-daily fasted sessions, despite being bodyweight-only, consistently push into sub-threshold zones that drive aerobic adaptation.'},
+{t:'PERIODIZATION: MATVEYEV 1965',b:'Soviet sports scientist <b>Lev Matveyev formalized periodization theory in 1965</b> — organizing training into phases of increasing specificity and intensity. His model was validated across generations of Soviet Olympic athletes. Your 3-block structure (Volume → Overload → Power) is a compressed version of his annual periodization model.'},
+/* ─── METABOLISM & BODY COMP ─── */
+{t:'BROWN ADIPOSE TISSUE',b:'Unlike white fat (energy storage), brown adipose tissue (BAT) <b>burns fat to generate heat via uncoupling protein UCP1</b> — essentially a cellular furnace. Cold exposure activates BAT. Adults have BAT deposits around the collarbone and upper spine. Chronically activated BAT can burn several hundred extra calories daily without exercise.'},
+{t:'AUTOPHAGY: CELLULAR RECYCLING',b:'Autophagy (Greek: "self-eating") is the cell\'s recycling system — it <b>breaks down damaged organelles and misfolded proteins</b>, using them for energy and building new components. Activated by fasting and fasted exercise. Cells undergoing autophagy during fasted training are more efficient, younger-acting, and more stress-resistant.'},
+{t:'CORTISOL: DOUBLE-EDGED MOLECULE',b:'Cortisol is often only discussed as a "bad" stress hormone, but it\'s also the <b>primary anti-inflammatory hormone</b> and is essential for energy mobilization during exercise. Chronically elevated cortisol (from sleep deprivation, overtraining, or psychological stress) causes muscle catabolism. The goal is cortisol pulses, not chronic elevation.'},
+{t:'FAT OXIDATION IN FASTED STATE',b:'Fasting for 8–12 hours lowers insulin, raises glucagon, and <b>upregulates hormone-sensitive lipase</b> — the enzyme that mobilizes fatty acids from adipose tissue. Combined with exercise, this creates maximal fat oxidation conditions. Your twice-daily fasted training protocol is the most evidence-based approach for simultaneous performance + body composition goals.'},
+{t:'INSULIN SENSITIVITY WINDOW',b:'<b>Muscle insulin sensitivity is highest in the 2–4 hours post-exercise</b> due to upregulated GLUT4, activated AMPK, and increased hexokinase. This is when the same carbohydrate intake produces more glycogen synthesis and less fat storage than at any other time of day. Eating your biggest carb meals post-session is science, not broscience.'},
+{t:'MITOCHONDRIAL DENSITY',b:'Endurance and HIIT training increase <b>mitochondrial density by 20–50%</b> in trained muscle. More mitochondria = more capacity to generate ATP aerobically = higher sustained power output = less lactate per unit of work = better recovery. This is a physical structural change in your muscle cells, not just a biochemical adaptation.'},
+/* ─── HYDRATION & ELECTROLYTES ─── */
+{t:'SWEAT COMPOSITION',b:'Sweat contains <b>sodium (20–80 mmol/L), chloride, potassium, magnesium, and calcium</b> — not just water. Replacing only water after heavy sweating can cause hyponatremia (dangerously low sodium). Buenos Aires summer heat amplifies sweat rate. Your iodized salt use throughout the day serves electrolyte replacement beyond just seasoning.'},
+{t:'HYDRATION & COGNITIVE PERFORMANCE',b:'Cognitive performance begins declining at <b>1% body mass water loss</b> — before thirst is perceived. Decision making, working memory, and vigilance are affected first. At 2% loss, physical performance also declines. The standard "drink when thirsty" rule is fine for sedentary people but inadequate for twice-daily exercisers in summer.'},
+/* ─── MARTIAL ARTS SPECIFIC ─── */
+{t:'REACTION TIME TRAINING',b:'Simple reaction time (stimulus → single response) can improve only ~15% with training. <b>Choice reaction time</b> — reading a situation and selecting the right response — improves dramatically more with deliberate practice. This is why sparring and kata practice develop combat ability far more than isolated drills — they train choice, not reflex.'},
+{t:'MUSCLE MEMORY MECHANISMS',b:'Muscle memory is a misnomer: the memory lives in the <b>cerebellum and motor cortex</b>, not the muscle. The cerebellum builds internal models of movement — error prediction and correction systems. With sufficient practice, movement becomes automated and removed from conscious cortical control, freeing attention for tactical decisions.'},
+{t:'BONE DENSITY FROM IMPACT',b:'Bone adapts to mechanical loading through <b>Wolff\'s Law</b> — bone deposits where stress is applied, resorbs where it isn\'t. Impact sports (TKD, Judo) produce significantly higher bone mineral density than non-impact sports. Your jumping exercises and eventual sparring will drive bone density that protects against osteoporosis decades from now.'},
+
+/* ─── FINAL 5 TO REACH 100 ─── */
+{t:'ANABOLIC WINDOW: LONGER THAN YOU THINK',b:'The "anabolic window" (post-exercise protein window) is often stated as 30 minutes, but <b>muscle protein synthesis remains elevated for 24–48 hours post-session.</b> The real window is not closing in minutes — it\'s hours. What matters more is overall daily protein distribution: 4–5 meals/feedings above the 2–3g leucine threshold.'},
+{t:'PLANTAR FASCIA & CALF TIGHTNESS',b:'The plantar fascia, Achilles tendon, calf muscles, and hamstrings form a continuous <b>posterior chain of fascial tension.</b> Tight calves elevate plantar fascial tension and increase injury risk. Your calf raises (both slow and max-range) and couch stretches directly address this chain — not just for strength, but for injury prevention at every level of the chain.'},
+{t:'COLLAGEN IN TENDONS',b:'Tendons are 65–80% collagen by dry weight — primarily <b>Type I collagen organized into parallel fibrils</b> that can withstand tensile forces of up to 100 MPa. Collagen synthesis requires Vitamin C (you have 75mg daily), glycine (abundant in your organ meats), and proline. Your menudos/heart/gizzard dinner is collagen-synthesis substrate.'},
+{t:'BUENOS AIRES SEA LEVEL ADVANTAGE',b:'Buenos Aires sits at <b>sea level (25m elevation)</b>. Full atmospheric oxygen pressure means full haemoglobin saturation (SpO2 ~99%). Altitude training camps exist precisely because returning to sea level after altitude acclimatization delivers more oxygen per heartbeat. You\'re training at optimal oxygenation conditions — no altitude penalty, no altitude benefit either.'},
+{t:'PERIODIZATION IN LANGUAGE LEARNING',b:'Spaced repetition systems (SRS like Anki) apply the <b>same periodization logic as your training blocks</b> — spacing repetitions based on the forgetting curve to achieve maximum retention per unit of study time. The forgetting curve decays exponentially without repetition. Review before forgetting = consolidation. The Polyglot Protocol and this dashboard share the same neuroscience architecture.'},
+];
+
+
+/* === TRAINING BLOCKS === */
+const BLOCKS={
+1:{
+  name:'NEUROMUSCULAR VOLUME',color:'var(--fire)',days:[1,10],
+  am:{title:'MAX VELOCITY & ELASTICITY',dur:'~25 MIN · 07:00 AM FASTED',
+    out:[
+      {id:'b1ao1',n:'Ankle Pogo Jumps',s:'4 sets',r:'10s',rest:'45s',type:'speed',cue:'Lock ankles like steel coils. ONLY calves fire. Minimal ground contact — bounce off hot pavement. Stiff foot, not push.'},
+      {id:'b1ao2',n:'Calf Raises — Slow Tempo',s:'3 sets',r:'15 reps',rest:'30s',type:'prehab',cue:'2-second PAUSE at top AND bottom. Targets Achilles tendon stiffness. This is your shin splint insurance.'},
+      {id:'b1ao3',n:'Sprinting A-Skips',s:'3 sets',r:'15m',rest:'60s',type:'speed',cue:'Drive knee UP aggressively. Punch foot DOWN into the ground — not forward. Arms punch hard. Active, not passive.'},
+      {id:'b1ao4',n:'Pigeon Stretch (Cooldown)',s:'2 sets',r:'45s/side',rest:'',type:'stretch',cue:'Front shin parallel to ground. Sink hips toward mat. Breathe DEEP into the tension on each exhale. No bouncing.'},
+    ],
+    ind:[
+      {id:'b1ai1',n:'Wall Sprint Switches (45°)',s:'4 sets',r:'12s',rest:'45s',type:'speed',cue:'Hands high on wall, 45° body lean, FLAT back. Rapid knee drives alternating. Identical CNS stimulus to a real sprint.'},
+      {id:'b1ai2',n:'Fast-Tempo Stair/Ledge Step Switches',s:'3 sets',r:'20s',rest:'45s',type:'speed',cue:'Rapid alternating foot taps on a step edge or low ledge. Maximize foot turnover speed. CNS spike.'},
+      {id:'b1ai3',n:'Ankle Pogo Jumps',s:'3 sets',r:'10s',rest:'45s',type:'speed',cue:'Stiff ankles. Calves only. Minimal ground contact time. Substitute spring work for outdoor track.'},
+      {id:'b1ai4',n:'Pigeon Stretch (Cooldown)',s:'2 sets',r:'45s/side',rest:'',type:'stretch',cue:'Front shin parallel. Hips toward floor. Release deep glute rotators. Long slow exhales.'},
+    ]
+  },
+  pm:{title:'STRUCTURAL DENSITY & CORE',dur:'~30 MIN · 06:15 PM FASTED',
+    ex:[
+      {id:'b1p1',n:'Incline Push-Ups (Desk/Chair)',s:'6 sets',r:'3 reps',rest:'60s',type:'strength',cue:'3-second SLOW lowering phase. Explosive press up. 6×3 = 18 quality reps vs grinding to failure. Desk or chair edge.'},
+      {id:'b1p2',n:'Doorframe-Assisted Squats',s:'4 sets',r:'8 reps',rest:'60s',type:'strength',cue:'Light doorframe grip for balance ONLY. Full depth — thighs BELOW parallel. Drive through heels to stand.'},
+      {id:'b1p3',n:'Forearm Plank',s:'3 sets',r:'30s',rest:'45s',type:'core',cue:'Squeeze glutes HARD — this is the most important cue. Body dead straight. No hip sag. Steady breathing.'},
+      {id:'b1p4',n:'Bicycle Crunches',s:'3 sets',r:'12/side',rest:'30s',type:'core',cue:'SLOW and deliberate. Breathe OUT completely as elbow meets knee. Feel the oblique contract fully.'},
+      {id:'b1p5',n:'Hip Switches (Windshield Wipers)',s:'2 sets',r:'10 reps',rest:'30s',type:'stretch',cue:'Sit on floor, knees bent. Let both knees fall side to side. Restores hip internal/external rotation.'},
+      {id:'b1p6',n:'Bear Crawl Isometric Hold',s:'3 sets',r:'25s',rest:'45s',type:'core',cue:'All fours. Tuck toes under. Hover knees exactly 1 inch off ground. Core completely locked. Brutal shoulder+deep core.'},
+    ]
+  }
+},
+2:{
+  name:'ECCENTRIC OVERLOAD',color:'var(--ember)',days:[11,20],
+  am:{title:'SPEED + PREHAB + ELASTICITY',dur:'~25 MIN · 07:00 AM FASTED',
+    out:[
+      {id:'b2ao1',n:'Jumping Jacks',s:'3 sets',r:'45s',rest:'30s',type:'warmup',cue:'Full range of motion. Fluid rhythm. Warm up blood flow + shoulder mobility simultaneously.'},
+      {id:'b2ao2',n:'Single-Leg Pogo Jumps',s:'3 sets',r:'8s/leg',rest:'45s',type:'speed',cue:'Isolate one leg. Build asymmetric explosive power — mirrors real sprint mechanics more than two-foot jumps.'},
+      {id:'b2ao3',n:'Wall Sprint Switches — Double',s:'4 sets',r:'6 reps',rest:'60s',type:'speed',cue:'"Switch-switch" FAST — then HOLD single-leg stance 2 full seconds. Then next rep. The PAUSE is the whole point.'},
+      {id:'b2ao4',n:'Tibialis Raises — Shin Armor',s:'3 sets',r:'20 reps',rest:'45s',type:'prehab',cue:'Back/hips against wall. Heels 12 inches out. Pull toes UP as high as possible toward shins. SHIN SPLINT VACCINE.'},
+      {id:'b2ao5',n:'Couch Stretch (Hip Release)',s:'2 sets',r:'45s/leg',rest:'',type:'stretch',cue:'Back knee against bed/couch edge. Torso upright. Releases psoas and rectus femoris locked from sitting. Hold the burn.'},
+    ],
+    ind:[
+      {id:'b2ai1',n:'Jumping Jacks',s:'3 sets',r:'45s',rest:'30s',type:'warmup',cue:'Full range. Gets everything warm. Shoulder mobility opener.'},
+      {id:'b2ai2',n:'Single-Leg Pogo Jumps',s:'3 sets',r:'8s/leg',rest:'45s',type:'speed',cue:'One leg isolation. Asymmetric power development.'},
+      {id:'b2ai3',n:'Wall Sprint Switches — Double',s:'4 sets',r:'6 reps',rest:'60s',type:'speed',cue:'SWITCH-SWITCH fast — then hold single-leg stance 2 full seconds. Indoor sprint equivalent.'},
+      {id:'b2ai4',n:'Tibialis Raises',s:'3 sets',r:'20 reps',rest:'45s',type:'prehab',cue:'Back against wall. Pull toes UP. Shin armor protocol. Max range.'},
+      {id:'b2ai5',n:'Couch Stretch',s:'2 sets',r:'45s/leg',rest:'',type:'stretch',cue:'Release the hip flexors. Use bed or chair edge. Critical before heavy lower-body sessions.'},
+    ]
+  },
+  pm:{title:'MECHANICAL OVERLOAD + CLASSICS',dur:'~35 MIN · 06:15 PM FASTED',
+    ex:[
+      {id:'b2p1',n:'Floor Push-Ups — 5-sec Eccentric',s:'5 sets',r:'2 reps',rest:'60s',type:'strength',cue:'Start at TOP. Take 5 AGONIZING seconds down. Drop knees to push back up. Resets. Builds raw strength despite rep limit.'},
+      {id:'b2p2',n:'Wall Sits — Patellar Armor',s:'3 sets',r:'45s',rest:'45s',type:'prehab',cue:'Back flat on wall. Thighs parallel to floor (90°). This floods patellar tendon with blood. Knee bulletproofing.'},
+      {id:'b2p3',n:'Assisted Reverse Lunges',s:'3 sets',r:'8/leg',rest:'45s',type:'strength',cue:'Step BACK into deep lunge. Light doorframe grip for balance. Front knee over toes. Drive through front heel.'},
+      {id:'b2p4',n:'Calf Raises — Max Range',s:'3 sets',r:'20 reps',rest:'30s',type:'prehab',cue:'Step edge if possible. MAXIMUM stretch at bottom (2s pause). Max height at top. Achilles collagen remodeling.'},
+      {id:'b2p5',n:'Forearm Plank',s:'3 sets',r:'30s',rest:'30s',type:'core',cue:'Glutes hard. Body straight. No hip rotation. Controlled breathing. Same as Block 1 but you\'re stronger now.'},
+      {id:'b2p6',n:'Bicycle Crunches',s:'3 sets',r:'12/side',rest:'30s',type:'core',cue:'Slow. Deliberate. Full exhale as elbow meets knee. Feel the oblique fire completely.'},
+      {id:'b2p7',n:'Russian Twists',s:'3 sets',r:'20 total',rest:'30s',type:'core',cue:'Twist from THORACIC SPINE — not just waving arms. Obliques and rotational core fully loaded.'},
+      {id:'b2p8',n:'Pigeon Stretch (Cooldown)',s:'2 sets',r:'45s/side',rest:'',type:'stretch',cue:'Deep glute and outer hip release. Pelvic tension unloads for tomorrow\'s session.'},
+      {id:'b2p9',n:'Hip Switches (Cooldown)',s:'2 sets',r:'12 reps',rest:'',type:'stretch',cue:'Fluid side-to-side. Full hip rotation. Restores internal/external range before rest.'},
+    ]
+  }
+},
+3:{
+  name:'POWER SYNTHESIS',color:'var(--gold)',days:[21,28],
+  am:{title:'RATE OF FORCE DEVELOPMENT',dur:'~25 MIN · 07:00 AM FASTED',
+    out:[
+      {id:'b3ao1',n:'Variable Rhythm Pogo Jumps',s:'3 sets',r:'15s',rest:'60s',type:'power',cue:'Small-small-small-BIG-small-BIG. Alternate rhythms MID-SET. Unpredictable ground reaction forces — like real sport.'},
+      {id:'b3ao2',n:'Jumping Jacks',s:'3 sets',r:'45s',rest:'30s',type:'warmup',cue:'Full range. Maintain shoulder mobility alongside explosive work.'},
+      {id:'b3ao3',n:'Two-Foot Broad Jumps',s:'4 sets',r:'3 reps',rest:'90s',type:'power',cue:'MAXIMUM horizontal distance per jump. Launch with entire body. Soft cushioned landing — absorb into deep squat. FULL 90s rest.'},
+    ],
+    ind:[
+      {id:'b3ai1',n:'Variable Rhythm Pogo Jumps',s:'3 sets',r:'15s',rest:'60s',type:'power',cue:'Mix rhythms. Small-small-BIG pattern. Confuse the ground.'},
+      {id:'b3ai2',n:'Jumping Jacks',s:'3 sets',r:'45s',rest:'30s',type:'warmup',cue:'Full range. Warm up for explosive power work.'},
+      {id:'b3ai3',n:'Wall Sprint Switches — MAX SPEED',s:'4 sets',r:'20s',rest:'90s',type:'power',cue:'ABSOLUTE MAXIMUM speed. Leave NOTHING. This is your indoor broad-jump substitute. 90s full rest between sets.'},
+    ]
+  },
+  pm:{title:'FURNACE PROTOCOL',dur:'~35 MIN · 06:15 PM FASTED',
+    ex:[
+      {id:'b3p1',n:'Explosive Incline Push-Ups',s:'5 sets',r:'4 reps',rest:'60s',type:'power',cue:'Push with enough force hands BRIEFLY LEAVE the surface. Soft absorbing landing. Plyometric strength — you\'re flying now.'},
+      {id:'b3p2',n:'Russian Twists',s:'3 sets',r:'20 total',rest:'30s',type:'core',cue:'Thoracic rotation. Deliberate. Building rotational power for kicks, direction changes, martial arts.'},
+      {id:'b3p3',n:'🔥 FURNACE CIRCUIT × 4 ROUNDS',s:'4 rounds',r:'30s on / 20s off',rest:'90s between rounds',type:'circuit',cue:'ORDER: Incline Push-Ups → Doorframe Squats → Forearm Plank → Jumping Jacks. NO stopping within a round. 90s full rest between. Burns glycogen, builds metabolic resilience.'},
+    ]
+  }
+},
+};
+
+/* === 5-DAY RECIPES === */
+const RECIPES={
+1:{label:'THE ORIGINAL',
+  bf:{name:'Warrior Bowl + Cheesy Yeast Scramble',m:{k:940,p:55,c:99,f:27,fi:16},d3:false,
+    ing:[
+      {a:'50g',i:'Rolled oats (avena arrollada)'},
+      {a:'52g',i:'La Serenísima powdered milk'},
+      {a:'20g',i:'Ergi mix (peanuts + walnuts)'},
+      {a:'15g',i:'Raisins (pasas)'},
+      {a:'10g',i:'Nutritional yeast (Nutrileva)'},
+      {a:'4',i:'Eggs (large)'},
+      {a:'5g',i:'Sunflower oil (aceite girasol)'},
+      {a:'15ml',i:'Fresh lemon juice'},
+      {a:'0.8g',i:'Iodized salt (sal fina yodada)'},
+    ],
+    steps:[
+      {t:'Dissolve 52g milk powder in 450ml warm water. Stir hard until ZERO lumps. Use 350ml for oats, drink remaining 100ml alongside.',w:false},
+      {t:'Pour 350ml reconstituted milk into pot. Add oats. Cook medium-low, stirring constantly until thick and creamy (coats spoon). ~8 minutes.',w:false},
+      {t:'Pour into bowl. Crush nuts between palms. Scatter nuts + raisins on top. Squeeze entire lemon over everything.',w:false},
+      {t:'Beat 4 eggs with 10g nutritional yeast + salt HARD for 30 seconds. Foamy is good.',w:false},
+      {t:'Heat oil on LOW heat — not medium, LOW. Pour egg mix. Fold from edges inward every 3 minutes. Pull off heat at 90% set (still slightly wet). Residual heat finishes it.',w:false},
+      {t:'Serve: oat bowl + egg scramble + 100ml glass of remaining milk. All three simultaneously.',w:false},
+    ],
+    notes:'<b>Lemon over the bowl</b> boosts iron absorption from oats and nuts by converting ferric to ferrous form. <b>Nutritional yeast + eggs</b> = genuinely tastes cheesy — "vegan parmesan scramble." <b>Low heat is non-negotiable</b> — medium heat makes rubber, low heat makes silk.'
+  },
+  dn:{name:'Soja Bolognese alla Buenos Aires',m:{k:965,p:93,c:119,f:29,fi:35},d3:true,
+    ing:[
+      {a:'150g',i:'Soja texturizada / TVP (dry)'},
+      {a:'30g',i:'Pasta tallarines (dry)'},
+      {a:'100g',i:'Fresh spinach (espinaca fresca)'},
+      {a:'150g',i:'Carrots (~2 medium) — grate 100g, keep 50g raw'},
+      {a:'100g',i:'Onion (1 medium), diced'},
+      {a:'100g',i:'Tomato purée (puré de tomate)'},
+      {a:'3 cloves',i:'Garlic — crush, wait 10 MIN before cooking'},
+      {a:'10g',i:'Nutritional yeast (parmesan substitute)'},
+      {a:'3g',i:'Sunflower oil'},
+      {a:'45g',i:'Pan de molde (1.5 slices, for dipping)'},
+      {a:'2.8g',i:'Iodized salt'},
+      {a:'2g',i:'Thyme + provenzal'},
+    ],
+    steps:[
+      {t:'Boil 700ml water. Remove from heat. Add 0.5g salt. Add dry TVP. Cover 15 minutes. Drain into sieve — PRESS HARD with spoon. Press until bone dry. This is the most important step.',w:false},
+      {t:'While soaking: grate 100g carrots (rest stays raw). Dice onion. CRUSH garlic — let sit 10 minutes at room temp before cooking (allicin activation).',w:false},
+      {t:'Heat oil medium. Cook onion 5 min until golden-translucent. Add garlic 1 min.',w:false},
+      {t:'Add pressed TVP. Spread flat. Medium-high. Let SIT undisturbed 4 minutes for crust. Then stir, spread, wait again.',w:false},
+      {t:'Add tomato purée + herbs + salt + 150ml water. Optional: 2 raisins (cuts acidity). Simmer low 10 minutes.',w:false},
+      {t:'Cook pasta separately. Before draining: scoop one ladle of pasta water into sauce (starch = silkier sauce). Drain pasta al dente.',w:false},
+      {t:'Add grated carrots + all spinach to sauce. Stir 3 minutes until spinach fully wilted.',w:false},
+      {t:'Bowl: pasta first, bolognese on top, 10g nutritional yeast as parmesan. Raw carrot sticks on side. Bread for dipping.',w:false},
+      {t:'⚠️ 2 DROPS RAQUIFEROL D3 NOW — directly onto food. Fat in this meal = absorption.',w:true},
+    ],
+    notes:'<b>Press TVP bone-dry</b> = better sear, not soggy mush. <b>Crush garlic, wait 10 min</b> = alliinase converts alliin to allicin at room temp, heat stops it. <b>Pasta water in sauce</b> = emulsifies, silkier. <b>Raisins in bolognese</b> = Sicilian trick, cuts tomato acidity perfectly.'
+  }
+},
+2:{label:'CONGEE MODE',
+  bf:{name:'Savory Egg Drop Oat Soup',m:{k:940,p:56,c:97,f:28,fi:14},d3:false,
+    ing:[
+      {a:'50g',i:'Rolled oats'},
+      {a:'52g',i:'La Serenísima powdered milk'},
+      {a:'20g',i:'Ergi mix (nuts)'},
+      {a:'10g',i:'Raisins'},
+      {a:'4',i:'Eggs (3 for stream + 1 soft-boiled)'},
+      {a:'10g',i:'Nutritional yeast'},
+      {a:'15ml',i:'Lemon juice'},
+      {a:'0.8g',i:'Iodized salt'},
+      {a:'3g',i:'Sunflower oil (finishing drizzle)'},
+    ],
+    steps:[
+      {t:'Soft-boil egg #4 FIRST: cold water start → bring to boil → EXACTLY 7 minutes → immediately into cold water. Peel. Jammy orange yolk is the target.',w:false},
+      {t:'Dissolve 52g milk powder in 600ml water. Reserve 100ml in a glass (drink alongside). Pour 500ml into pot.',w:false},
+      {t:'Add oats. Cook medium-low stirring 3 minutes. Keep THINNER than porridge — between porridge and thick soup. Add 50ml water if thickening too fast.',w:false},
+      {t:'Beat 3 eggs (not the 4th) with 10g yeast + pinch salt. Beat hard 30 seconds.',w:false},
+      {t:'Reduce to GENTLE simmer — NOT boiling. Pour egg mixture in a VERY SLOW thin stream while stirring soup in slow circles. Silky ribbons form instantly. Remove from heat immediately.',w:false},
+      {t:'Pour into deep bowl. Top with crushed nuts + raisins. Squeeze lemon over everything. Drizzle oil. Halve the soft-boiled egg and lay on top — jammy yolk bleeds into the soup.',w:false},
+      {t:'Drink reserved 100ml milk alongside.',w:false},
+    ],
+    notes:'<b>GENTLE simmer only</b> — vigorous boil makes tough egg chunks. <b>Pour egg VERY slowly</b> in the thinnest possible stream while stirring = silky ribbons. Pinch of provenzal stirred in before the egg pour adds complexity. The soft-boiled yolk visually and texturally transforms the bowl.'
+  },
+  dn:{name:'Arroz con Soja Frito (Fried Rice Bowl)',m:{k:970,p:96,c:108,f:22,fi:32},d3:true,
+    ing:[
+      {a:'150g',i:'Soja texturizada (dry)'},
+      {a:'60g',i:'Rice (arroz, dry)'},
+      {a:'150g',i:'Carrots (~2 medium)'},
+      {a:'100g',i:'Fresh spinach'},
+      {a:'100g',i:'Onion (1 medium), finely diced'},
+      {a:'15g',i:'Garlic (3 cloves), minced'},
+      {a:'10g',i:'Nutritional yeast'},
+      {a:'8ml',i:'Soy sauce (salsa de soja)'},
+      {a:'5g',i:'Sunflower oil'},
+      {a:'30g',i:'Pan de molde (1 slice)'},
+      {a:'1.5g',i:'Iodized salt'},
+    ],
+    steps:[
+      {t:'Cook 60g rice in 180ml salted water. Once done, SPREAD flat on a plate or tray. Cool minimum 15 minutes. Cold, dry grains separate perfectly for frying. Hot rice = wet mush.',w:false},
+      {t:'While rice cools: boil 600ml water, remove from heat, add salt, soak TVP 15 min. Drain. PRESS HARD until bone dry.',w:false},
+      {t:'Grate 100g carrots (50g stays raw as side). Mince garlic — rest 10 minutes.',w:false},
+      {t:'HIGH heat. As high as your stove goes. Add oil. Stir-fry onion aggressively 2m30s. Add garlic 30 seconds.',w:false},
+      {t:'Add pressed TVP. Spread flat. Let SIT undisturbed 4 minutes (crust forms). Stir, spread, sit, stir.',w:false},
+      {t:'Add cooled rice + grated carrots. Toss everything rapidly.',w:false},
+      {t:'Pour soy sauce around the EDGES of the pan — NOT the center. Hot edges caramelize it instantly before it mixes in. Add nutritional yeast. Toss everything.',w:false},
+      {t:'Push everything to sides. Drop all spinach in center. Stir 2 min until wilted. Fold into rice. Adjust salt.',w:false},
+      {t:'⚠️ 2 DROPS RAQUIFEROL D3 WITH THIS MEAL.',w:true},
+    ],
+    notes:'<b>Cold rice = non-negotiable</b> (starch retrogradation, lower GI, non-sticky). <b>Soy sauce at pan edges</b> = Maillard caramelization in under 1 second — adds umami depth, not just salt. Soy sauce already contributes ~440mg sodium — don\'t over-salt. Eat with raw carrot sticks for crunch.'
+  }
+},
+3:{label:'DESSERT FOR BREAKFAST',
+  bf:{name:'Arroz con Leche Fitness Bowl + Peanut Scramble',m:{k:1000,p:52,c:118,f:31,fi:8},d3:false,
+    ing:[
+      {a:'50g',i:'Rice (arroz, dry)'},
+      {a:'52g',i:'La Serenísima powdered milk'},
+      {a:'20g',i:'Raisins (the sweetener — no added sugar needed)'},
+      {a:'15g',i:'Ergi mix (mainly peanuts)'},
+      {a:'4',i:'Eggs (large)'},
+      {a:'5g',i:'Sunflower oil'},
+      {a:'10g',i:'Nutritional yeast'},
+      {a:'10ml',i:'Fresh lemon juice'},
+      {a:'0.5g',i:'Iodized salt'},
+    ],
+    steps:[
+      {t:'Dissolve 52g milk powder in 600ml water. Reserve 100ml in a glass. Pour 500ml into a pot.',w:false},
+      {t:'Add DRY UNCOOKED rice directly to milk. Turn to LOWEST heat possible. Stir constantly for first 5 minutes. Then stir every 1 minute for 20 minutes total. DO NOT rush — milk scorches fast.',w:false},
+      {t:'When thick and creamy (falls slowly off spoon in heavy sheets), add ALL 20g raisins. Cook 5 more minutes — they plump and release sugar. Do NOT add raisins earlier or they dissolve.',w:false},
+      {t:'Pour into wide bowl. Squeeze lemon over top. Scatter crushed nuts. Drink reserved 100ml milk.',w:false},
+      {t:'Finely grind 5–6 peanuts (between fingers or flat of spoon). Beat all 4 eggs with ground peanut + nutritional yeast + salt. Beat 30 seconds hard.',w:false},
+      {t:'Heat oil on LOW. Scramble slowly — fold from edges every 2–3 min. Pull off at 90% set.',w:false},
+      {t:'Serve both simultaneously: rice pudding bowl + peanut-yeast scramble. Sweet + savory breakfast.',w:false},
+    ],
+    notes:'<b>Lowest heat only</b> — sizzling = too hot, will scorch the milk solids. The <b>lemon at end firms the pudding surface</b> (acid + casein chemistry) and brightens color. <b>Ground peanut in eggs</b> creates buttery richness — completely different from plain scramble. No added sugar needed: raisins and milk are the sweetener.'
+  },
+  dn:{name:'Soja Pasta Rosa (Creamy Tomato)',m:{k:980,p:97,c:113,f:24,fi:33},d3:true,
+    ing:[
+      {a:'140g',i:'Soja texturizada (dry)'},
+      {a:'50g',i:'Pasta tallarines (dry)'},
+      {a:'100g',i:'Fresh spinach'},
+      {a:'100g',i:'Carrots, all grated into sauce'},
+      {a:'100g',i:'Onion, diced'},
+      {a:'100g',i:'Tomato purée'},
+      {a:'20g',i:'Milk powder — mixed into purée COLD FIRST (critical)'},
+      {a:'15g',i:'Garlic (3 cloves)'},
+      {a:'10g',i:'Nutritional yeast'},
+      {a:'5g',i:'Sunflower oil'},
+      {a:'30g',i:'Pan de molde'},
+      {a:'2.5g',i:'Iodized salt'},
+      {a:'2g',i:'Thyme + provenzal'},
+    ],
+    steps:[
+      {t:'FIRST STEP (mandatory): In a COLD bowl, combine 100g tomato purée + ALL 20g milk powder. Stir vigorously until fully dissolved — paste turns lighter orange-red. This is the rosa base. Set aside.',w:false},
+      {t:'Boil 700ml water. Add salt. Soak TVP 15 min. Drain. PRESS bone dry.',w:false},
+      {t:'Grate all carrots. Dice onion. Mince garlic — wait 10 minutes.',w:false},
+      {t:'Heat oil medium. Cook onion 6 min. Add garlic 1 min.',w:false},
+      {t:'Add TVP. Spread flat. Medium-high. Sit 4 min undisturbed. Then stir. Repeat.',w:false},
+      {t:'Add the rosa base + herbs + salt + 200ml water. Stir in grated carrots. Simmer uncovered 10 minutes.',w:false},
+      {t:'Cook pasta separately. Pasta water scoop into sauce before draining.',w:false},
+      {t:'Push all spinach into sauce. Stir 3 min until wilted. Sauce should be thick, creamy, deep orange-pink.',w:false},
+      {t:'Toss drained pasta into sauce directly. Bowl. Nutritional yeast on top. Bread on side.',w:false},
+      {t:'⚠️ 2 DROPS RAQUIFEROL D3 WITH THIS MEAL.',w:true},
+    ],
+    notes:'<b>Mix milk powder into COLD purée FIRST</b> — this is the entire secret. Adding cold milk to hot tomato sauce = casein coagulates instantly = white curds in red sauce. Mixed into cold purée first, it heats gradually = smooth cream emulsion. Italian technique born from necessity.'
+  }
+},
+4:{label:'POLLO DAY',
+  bf:{name:'Classic Oat Bowl + Yeast Scramble',m:{k:940,p:55,c:99,f:27,fi:16},d3:false,
+    ing:[
+      {a:'50g',i:'Rolled oats'},
+      {a:'52g',i:'La Serenísima powdered milk'},
+      {a:'20g',i:'Ergi mix'},
+      {a:'15g',i:'Raisins'},
+      {a:'10g',i:'Nutritional yeast'},
+      {a:'4',i:'Eggs'},
+      {a:'5g',i:'Sunflower oil'},
+      {a:'15ml',i:'Lemon juice'},
+      {a:'0.8g',i:'Iodized salt'},
+    ],
+    steps:[
+      {t:'Dissolve milk powder in 450ml warm water. Use 350ml for oats, drink 100ml alongside.',w:false},
+      {t:'Cook oats in reconstituted milk medium-low, stirring until thick and creamy.',w:false},
+      {t:'Bowl: oats + nuts + raisins + lemon squeeze.',w:false},
+      {t:'Beat 4 eggs with yeast + salt 30 seconds hard.',w:false},
+      {t:'Scramble on LOW heat. Fold from edges. Pull off at 90% done.',w:false},
+      {t:'Serve both + 100ml milk glass.',w:false},
+    ],
+    notes:'Reliable high-protein baseline before the heaviest dinner of the week. Same as Day 1 breakfast — no new variables before pollo day.'
+  },
+  dn:{name:'Pollo a la Crema con Arroz y Choclo',m:{k:890,p:78,c:82,f:31,fi:6},d3:true,
+    ing:[
+      {a:'2 pieces',i:'Chicken breast (pechuga de pollo, ~200g each)'},
+      {a:'70g',i:'Rice (dry)'},
+      {a:'200ml',i:'Cooking cream (crema de cocinar)'},
+      {a:'80ml',i:'Water'},
+      {a:'1 can',i:'Sweet corn / choclo amarillo entero (drained)'},
+      {a:'100g',i:'Spinach (or carrots if spinach finished)'},
+      {a:'3 cloves',i:'Garlic, minced (wait 10 min)'},
+      {a:'100g',i:'Onion, diced'},
+      {a:'3g',i:'Sunflower oil'},
+      {a:'2g',i:'Salt + thyme + provenzal'},
+    ],
+    steps:[
+      {t:'Cook rice with 1.5× volume of salted water. Set aside to rest.',w:false},
+      {t:'Season chicken generously with salt + herbs both sides.',w:false},
+      {t:'Heat oil in pan over medium-high. Sear chicken 4 min per side until deeply golden. Remove from pan.',w:false},
+      {t:'In same pan: cook diced onion 3 min in chicken drippings. Add garlic 1 min.',w:false},
+      {t:'Add 200ml cooking cream + 80ml water. Stir to deglaze pan bottom. Bring to gentle simmer.',w:false},
+      {t:'Add drained choclo + spinach (or carrots). Simmer 5 min until sauce thickens slightly.',w:false},
+      {t:'Slice chicken and return to sauce. Simmer 3 more minutes. Do not boil hard.',w:false},
+      {t:'Serve chicken + cream sauce ladled over rice.',w:false},
+      {t:'⚠️ 2 DROPS RAQUIFEROL D3 NOW — cream = pure fat = MAXIMUM D3 absorption tonight.',w:true},
+    ],
+    notes:'<b>Cooking cream tonight = ideal D3 absorption vehicle</b> — fat-soluble vitamins absorb proportionally to dietary fat. <b>Choclo adds potassium + manganese.</b> Sear chicken properly — golden crust through Maillard reaction adds Maillard flavor compounds that make the cream sauce taste complex.'
+  }
+},
+5:{label:'ORGAN POWER DAY',
+  bf:{name:'Egg Drop Oat Soup',m:{k:940,p:56,c:97,f:28,fi:14},d3:false,
+    ing:[
+      {a:'50g',i:'Rolled oats'},
+      {a:'52g',i:'La Serenísima powdered milk'},
+      {a:'20g',i:'Ergi mix'},
+      {a:'10g',i:'Raisins'},
+      {a:'4',i:'Eggs (3 stream + 1 soft-boiled)'},
+      {a:'10g',i:'Nutritional yeast'},
+      {a:'15ml',i:'Lemon juice'},
+      {a:'0.8g',i:'Iodized salt'},
+      {a:'3g',i:'Sunflower oil'},
+    ],
+    steps:[
+      {t:'Soft-boil egg #4 (7 min from boil, cold water immediately). Peel.',w:false},
+      {t:'Dissolve milk in 600ml water. Reserve 100ml. Cook oats in 500ml — keep thin.',w:false},
+      {t:'Beat 3 eggs with yeast + salt 30 seconds.',w:false},
+      {t:'GENTLE simmer. Pour egg mix in VERY SLOW stream while stirring. Remove heat.',w:false},
+      {t:'Bowl. Nuts + raisins + lemon + oil drizzle. Halve soft-boiled egg on top.',w:false},
+      {t:'Drink reserved 100ml milk alongside.',w:false},
+    ],
+    notes:'Same method as Day 2. The silky strands + jammy yolk make this feel very different from a scramble. Good energy before the heaviest micronutrient dinner of the week.'
+  },
+  dn:{name:'Guiso de Menudos en Salsa',m:{k:920,p:95,c:95,f:26,fi:28},d3:true,
+    ing:[
+      {a:'1 bag',i:'Menudos (liver + gizzards + heart — menudos bag)'},
+      {a:'100g',i:'Pasta tallarines (dry)'},
+      {a:'150g',i:'Carrots'},
+      {a:'100g',i:'Spinach'},
+      {a:'100g',i:'Tomato purée'},
+      {a:'100g',i:'Onion, diced'},
+      {a:'3 cloves',i:'Garlic (wait 10 min after crushing)'},
+      {a:'10g',i:'Nutritional yeast'},
+      {a:'3g',i:'Sunflower oil'},
+      {a:'2g',i:'Salt + thyme + provenzal'},
+    ],
+    steps:[
+      {t:'Rinse menudos thoroughly under cold water. Separate liver from gizzards and heart.',w:false},
+      {t:'Slice gizzards and heart into bite-sized pieces. Trim liver of any green bile-stained parts. Slice liver last.',w:false},
+      {t:'Heat oil on HIGH. Add gizzards + heart FIRST — these are tougher. Sear 3–4 min without moving. Let crust form.',w:false},
+      {t:'Add liver pieces — sear 2 min per side MAX. Overcooking liver = grainy chalk. Remove all offal from pan.',w:false},
+      {t:'In same pan: cook onion 4 min in meat juices. Add garlic 1 min.',w:false},
+      {t:'Add tomato purée + herbs + salt + 200ml water. Simmer 8 min.',w:false},
+      {t:'Add grated carrots + all spinach. Simmer 5 min.',w:false},
+      {t:'Return all offal to sauce. Stir gently. Simmer 2 more minutes ONLY.',w:false},
+      {t:'Cook pasta separately. Serve offal + sauce over pasta. Nutritional yeast on top.',w:false},
+      {t:'⚠️ 2 DROPS RAQUIFEROL D3 WITH THIS MEAL.',w:true},
+      {t:'🚨 LIVER CAP: MAX 1–2× PER WEEK. Contains 9,442mcg Vit A per 100g vs 900mcg daily target. Daily use = hypervitaminosis A toxicity.',d:true},
+    ],
+    notes:'<b>Heart</b> = most complete organ protein. <b>Gizzards</b> = pure lean muscle. <b>Liver</b> = 9,442mcg Vit A per 100g — extraordinary micronutrient density but hard-capped at 1–2× per week. All three together = highest micronutrient density meal in this entire cookbook. Do not overcook the liver.'
+  }
+},
+};
+
+/* === 32 NUTRIENT TARGETS === */
+const NUTS=[
+  {cat:'macro',n:'Calories',     tgt:1900, got:1904, u:'kcal'},
+  {cat:'macro',n:'Protein',      tgt:150,  got:148,  u:'g'},
+  {cat:'macro',n:'Carbohydrates',tgt:207,  got:218,  u:'g'},
+  {cat:'macro',n:'Fats',         tgt:53,   got:56,   u:'g'},
+  {cat:'macro',n:'Dietary Fiber',tgt:38,   got:50,   u:'g'},
+  {cat:'vit',n:'Vitamin A',   tgt:900,  got:2284, u:'mcg'},
+  {cat:'vit',n:'Vitamin C',   tgt:75,   got:75.4, u:'mg'},
+  {cat:'vit',n:'Vitamin D',   tgt:15,   got:5.9,  u:'mcg', note:'Gap — 2 drops D3 daily at dinner'},
+  {cat:'vit',n:'Vitamin E',   tgt:15,   got:15.4, u:'mg'},
+  {cat:'vit',n:'Vitamin K',   tgt:120,  got:517,  u:'mcg'},
+  {cat:'vit',n:'B1 Thiamin',  tgt:1.2,  got:3.46, u:'mg'},
+  {cat:'vit',n:'B2 Riboflavin',tgt:1.3, got:4.07, u:'mg'},
+  {cat:'vit',n:'B3 Niacin',   tgt:16,   got:25,   u:'mg'},
+  {cat:'vit',n:'B5 Pantothenic',tgt:5,  got:7.76, u:'mg'},
+  {cat:'vit',n:'B6 Pyridoxine',tgt:1.3, got:3.19, u:'mg'},
+  {cat:'vit',n:'B7 Biotin',   tgt:30,   got:61.5, u:'mcg'},
+  {cat:'vit',n:'B9 Folate',   tgt:400,  got:1155, u:'mcg'},
+  {cat:'vit',n:'B12 Cobalamin',tgt:2.4, got:2.55, u:'mcg', note:'Requires 4 eggs/day — Nutrileva is unfortified'},
+  {cat:'min',n:'Calcium',     tgt:1300, got:1311, u:'mg'},
+  {cat:'min',n:'Iron',        tgt:11,   got:31.4, u:'mg'},
+  {cat:'min',n:'Magnesium',   tgt:410,  got:777,  u:'mg'},
+  {cat:'min',n:'Phosphorus',  tgt:1250, got:2340, u:'mg'},
+  {cat:'min',n:'Zinc',        tgt:11,   got:14.6, u:'mg'},
+  {cat:'min',n:'Copper',      tgt:0.9,  got:2.431,u:'mg'},
+  {cat:'min',n:'Manganese',   tgt:2.3,  got:9.75, u:'mg'},
+  {cat:'min',n:'Selenium',    tgt:55,   got:121,  u:'mcg'},
+  {cat:'min',n:'Chromium',    tgt:35,   got:36,   u:'mcg'},
+  {cat:'min',n:'Iodine',      tgt:150,  got:303,  u:'mcg'},
+  {cat:'min',n:'Molybdenum',  tgt:43,   got:162,  u:'mcg'},
+  {cat:'min',n:'Sodium',      tgt:1900, got:2251, u:'mg', note:'Target range 1500–2300mg'},
+  {cat:'min',n:'Potassium',   tgt:3400, got:6525, u:'mg'},
+  {cat:'min',n:'Chloride',    tgt:2300, got:2474, u:'mg'},
+];
+
+/* === APP LOGIC: GITHUB SYNC · PARTICLES · ANKI · ALL STATE === */
+/* ═══ STORAGE — localStorage + window.storage fallback ═══ */
+const S={
+  get(k){try{const v=localStorage.getItem('sisops_'+k);return v?JSON.parse(v):null}catch(e){return null}},
+  set(k,v){
+    try{localStorage.setItem('sisops_'+k,JSON.stringify(v))}catch(e){}
+    try{if(window.storage)window.storage.set(k,JSON.stringify(v))}catch(e){}
+  },
+  async init(k){
+    try{if(window.storage){const r=await window.storage.get(k);if(r&&r.value){const p=JSON.parse(r.value);try{localStorage.setItem('sisops_'+k,r.value)}catch(e){}return p;}}}catch(e){}
+    return this.get(k);
+  }
+};
+
+/* ═══ APP STATE ═══ */
+let A={
+  startDate:null,programDay:1,blockNum:1,isRest:false,today:'',
+  outdoor:true,factIdx:0,recipeDay:1,factMastery:[],
+  timer:{secs:60,running:false,preset:60,iv:null},
+  daily:{amDone:[],pmDone:[],amFull:false,pmFull:false,water:0,d3:false,ingDone:{},recipeDay:1},
+  totals:{xp:0,streak:0,lastDate:''},
+  gh:{pat:'',gistId:'',lastSync:'',autoSync:true}
+};
+
+/* ═══ HELPERS ═══ */
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getPDay(sd){const s=new Date(sd),n=new Date();s.setHours(0,0,0,0);n.setHours(0,0,0,0);return Math.max(1,Math.min(Math.floor((n-s)/86400000)+1,28))}
+function getBlock(d){return d<=10?1:d<=20?2:3}
+function isSunday(){return new Date().getDay()===0}
+function getRank(xp){let r=RANKS[0];for(const rk of RANKS)if(xp>=rk.xp)r=rk;return r}
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function masteredCount(){return A.factMastery.filter(Boolean).length}
+
+/* ═══ GITHUB GIST SYNC ═══ */
+const GH={
+  async getProgress(){
+    return{
+      v:3,
+      config:{startDate:A.startDate},
+      totals:A.totals,
+      factMastery:A.factMastery,
+      gh:{gistId:A.gh.gistId,lastSync:A.gh.lastSync},
+      daily:A.daily,
+      today:A.today
+    };
+  },
+  async applyProgress(data){
+    if(!data||!data.v)return;
+    if(data.config?.startDate){A.startDate=data.config.startDate;S.set('config',{startDate:A.startDate});}
+    if(data.totals)A.totals={...A.totals,...data.totals};
+    if(data.factMastery)A.factMastery=data.factMastery;
+    if(data.gh?.gistId)A.gh.gistId=data.gh.gistId;
+    // Apply daily data if same day
+    if(data.today===A.today&&data.daily)A.daily={...A.daily,...data.daily};
+    await saveState();
+  },
+  setStatus(type,msg){
+    const el=document.getElementById('gh-status');
+    if(!el)return;
+    const colors={idle:'#444',syncing:getComputedStyle(document.documentElement).getPropertyValue('--gold').trim(),ok:'var(--green)',err:'var(--red)'};
+    el.className='gh-status '+type;
+    el.innerHTML=`<span class="sync-dot" style="background:${colors[type]||'#444'};animation:${type==='syncing'?'syncpulse 0.5s ease-in-out infinite':'none'}"></span><span>${msg}</span>`;
+    const iconBtn=document.getElementById('gh-btn-icon');
+    if(iconBtn){iconBtn.className='header-icon-btn'+(type==='ok'?' synced':type==='syncing'?' syncing':'');}
+  },
+  async sync(){
+    const pat=A.gh.pat;const gistId=A.gh.gistId;
+    if(!pat){this.setStatus('err','No PAT configured');return false;}
+    this.setStatus('syncing','Syncing to GitHub...');
+    const content=JSON.stringify(await this.getProgress(),null,2);
+    try{
+      let res,data;
+      if(gistId){
+        res=await fetch(`https://api.github.com/gists/${gistId}`,{
+          method:'PATCH',
+          headers:{'Authorization':'token '+pat,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},
+          body:JSON.stringify({files:{'progress.json':{content}}})
+        });
+      }else{
+        res=await fetch('https://api.github.com/gists',{
+          method:'POST',
+          headers:{'Authorization':'token '+pat,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},
+          body:JSON.stringify({description:'SIS Field Ops Progress — Bomb Squad Terminal',public:false,files:{'progress.json':{content}}})
+        });
+      }
+      if(!res.ok){const err=await res.json();this.setStatus('err','GitHub error: '+(err.message||res.status));return false;}
+      data=await res.json();
+      A.gh.gistId=data.id;
+      A.gh.lastSync=new Date().toLocaleString();
+      S.set('gh',A.gh);
+      document.getElementById('gh-gist-id').value=A.gh.gistId;
+      document.getElementById('gh-last-sync').textContent=A.gh.lastSync;
+      const url=data.html_url||`https://gist.github.com/${A.gh.gistId}`;
+      const urlEl=document.getElementById('gh-gist-url');
+      if(urlEl){urlEl.href=url;urlEl.textContent=A.gh.gistId.slice(0,16)+'...';}
+      this.setStatus('ok','✓ Synced successfully at '+new Date().toLocaleTimeString());
+      return true;
+    }catch(e){
+      this.setStatus('err','Network error: '+e.message);return false;
+    }
+  },
+  async load(){
+    const pat=A.gh.pat;const gistId=A.gh.gistId;
+    if(!pat||!gistId){this.setStatus('err','PAT and Gist ID required to load');return;}
+    this.setStatus('syncing','Loading from GitHub...');
+    try{
+      const res=await fetch(`https://api.github.com/gists/${gistId}`,{
+        headers:{'Authorization':'token '+pat,'Accept':'application/vnd.github.v3+json'}
+      });
+      if(!res.ok){this.setStatus('err','Load failed: '+res.status);return;}
+      const data=await res.json();
+      const raw=data.files?.['progress.json']?.content;
+      if(!raw){this.setStatus('err','progress.json not found in gist');return;}
+      await this.applyProgress(JSON.parse(raw));
+      A.gh.lastSync=new Date().toLocaleString();
+      S.set('gh',A.gh);
+      document.getElementById('gh-last-sync').textContent=A.gh.lastSync;
+      this.setStatus('ok','✓ Loaded from cloud at '+new Date().toLocaleTimeString());
+      // Update UI
+      if(A.startDate){
+        document.getElementById('modal').style.display='none';
+        A.programDay=getPDay(A.startDate);
+        A.blockNum=getBlock(A.programDay);
+        A.isRest=isSunday();
+      }
+      render();
+    }catch(e){
+      this.setStatus('err','Parse error: '+e.message);
+    }
+  }
+};
+
+async function syncToGithub(){const pat=document.getElementById('gh-pat').value.trim();if(pat)A.gh.pat=pat;S.set('gh',A.gh);await GH.sync();}
+async function loadFromGithub(){const pat=document.getElementById('gh-pat').value.trim();const gid=document.getElementById('gh-gist-id').value.trim();if(pat)A.gh.pat=pat;if(gid)A.gh.gistId=gid;S.set('gh',A.gh);await GH.load();}
+function toggleGhPanel(){document.getElementById('gh-panel').classList.toggle('open')}
+
+/* ═══ PARTICLES ═══ */
+const PC={
+  canvas:null,ctx:null,particles:[],width:0,height:0,
+  init(){
+    this.canvas=document.getElementById('particle-canvas');
+    if(!this.canvas)return;
+    this.ctx=this.canvas.getContext('2d');
+    this.resize();
+    window.addEventListener('resize',()=>this.resize());
+    this.loop();
+    // Spawn ambient particles on interval
+    setInterval(()=>this.spawnAmbient(),400);
+    // Mouse trail
+    document.addEventListener('mousemove',(e)=>{if(Math.random()<0.15)this.spawnTrail(e.clientX,e.clientY);});
+  },
+  resize(){
+    if(!this.canvas)return;
+    this.width=window.innerWidth;this.height=window.innerHeight;
+    this.canvas.width=this.width;this.canvas.height=this.height;
+  },
+  spawnAmbient(){
+    const colors=['#ff4400','#ff8800','#ffcc00','#22ff77','#00ffdd','#aa44ff','#ff44cc'];
+    const n=Math.floor(Math.random()*3)+1;
+    for(let i=0;i<n;i++){
+      this.particles.push({
+        x:Math.random()*this.width,
+        y:this.height+10,
+        vx:(Math.random()-0.5)*0.6,
+        vy:-(Math.random()*1.2+0.4),
+        life:Math.random()*120+80,
+        maxLife:0,
+        size:Math.random()*2.5+0.5,
+        color:colors[Math.floor(Math.random()*colors.length)],
+        type:'ambient',
+        spin:Math.random()*0.05-0.025,
+        alpha:0
+      });
+      this.particles[this.particles.length-1].maxLife=this.particles[this.particles.length-1].life;
+    }
+  },
+  spawnTrail(x,y){
+    const colors=['#ffcc00','#ff8800','#ff44cc','#00ffdd'];
+    this.particles.push({
+      x,y,vx:(Math.random()-0.5)*1.5,vy:Math.random()*-2-0.5,
+      life:40,maxLife:40,size:Math.random()*3+1,
+      color:colors[Math.floor(Math.random()*colors.length)],type:'trail',alpha:1
+    });
+  },
+  burst(x,y,count,colors){
+    if(!colors)colors=['#ffcc00','#ff8800','#22ff77','#ff4400','#00ffdd'];
+    for(let i=0;i<count;i++){
+      const angle=Math.random()*Math.PI*2;
+      const speed=Math.random()*5+2;
+      this.particles.push({
+        x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-2,
+        life:Math.random()*50+40,maxLife:80,
+        size:Math.random()*4+2,
+        color:colors[Math.floor(Math.random()*colors.length)],
+        type:'burst',alpha:1,gravity:0.1
+      });
+    }
+  },
+  loop(){
+    if(!this.ctx)return;
+    this.ctx.clearRect(0,0,this.width,this.height);
+    this.particles=this.particles.filter(p=>{
+      p.life--;if(p.life<=0)return false;
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.gravity)p.vy+=p.gravity;
+      if(p.spin){p.vx+=p.spin;}
+      const progress=p.life/p.maxLife;
+      p.alpha=p.type==='ambient'?(progress<0.1?progress/0.1:progress>0.8?((1-progress)/0.2):1)*0.5:progress;
+      this.ctx.save();
+      this.ctx.globalAlpha=Math.max(0,p.alpha);
+      this.ctx.fillStyle=p.color;
+      if(p.size>2&&p.type!=='trail'){
+        // Star/diamond shape for larger particles
+        this.ctx.translate(p.x,p.y);this.ctx.rotate(p.life*0.05);
+        this.ctx.beginPath();
+        for(let i=0;i<4;i++){
+          const a=i*Math.PI/2;
+          this.ctx.moveTo(0,0);this.ctx.lineTo(Math.cos(a)*p.size,Math.sin(a)*p.size);
+        }
+        this.ctx.stroke();
+        this.ctx.strokeStyle=p.color;this.ctx.lineWidth=0.5;
+        this.ctx.stroke();
+      }else{
+        this.ctx.beginPath();this.ctx.arc(p.x,p.y,Math.max(0.5,p.size),0,Math.PI*2);this.ctx.fill();
+      }
+      this.ctx.restore();
+      return true;
+    });
+    requestAnimationFrame(()=>this.loop());
+  }
+};
+
+/* ═══ INIT ═══ */
+async function init(){
+  PC.init();
+  const cfg=await S.init('config')||{};
+  const tot=await S.init('totals')||{xp:0,streak:0,lastDate:''};
+  const ghData=await S.init('gh')||{pat:'',gistId:'',lastSync:'',autoSync:true};
+  A.totals=tot;A.gh=ghData;
+  A.today=todayStr();
+  const daily=await S.init('daily:'+A.today)||{amDone:[],pmDone:[],amFull:false,pmFull:false,water:0,d3:false,ingDone:{},recipeDay:1};
+  A.daily=daily;A.recipeDay=daily.recipeDay||1;
+  const mastery=await S.init('factMastery')||[];
+  A.factMastery=mastery;
+  // Restore GitHub UI
+  if(ghData.pat){document.getElementById('gh-pat').value=ghData.pat;}
+  if(ghData.gistId){document.getElementById('gh-gist-id').value=ghData.gistId;}
+  if(ghData.lastSync){document.getElementById('gh-last-sync').textContent=ghData.lastSync;}
+  if(cfg.startDate){
+    A.startDate=cfg.startDate;
+    document.getElementById('modal').style.display='none';
+    A.programDay=getPDay(cfg.startDate);
+    A.blockNum=getBlock(A.programDay);
+    A.isRest=isSunday();
+    render();
+  }else{
+    document.getElementById('start-date-input').value=A.today;
+    document.getElementById('modal').style.display='flex';
+  }
+  updateClock();
+  setInterval(updateClock,1000);
+}
+
+function setStartDate(){
+  const v=document.getElementById('start-date-input').value;if(!v)return;
+  S.set('config',{startDate:v});A.startDate=v;
+  A.programDay=getPDay(v);A.blockNum=getBlock(A.programDay);A.isRest=isSunday();
+  document.getElementById('modal').style.display='none';
+  render();
+}
+function openChangeDate(){document.getElementById('start-date-input').value=A.startDate||A.today;document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+
+/* ═══ CLOCK ═══ */
+function updateClock(){
+  const n=new Date();
+  document.getElementById('live-clock').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+  document.getElementById('hdr-date').textContent=n.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+/* ═══ RENDER ═══ */
+function render(){
+  renderChips();renderTraining();renderRecipe(A.recipeDay);renderWater();renderNuts();renderIntel();renderRanks();
+  if(A.daily.d3){const b=document.getElementById('d3-btn');const bn=document.getElementById('d3-banner');if(b){b.textContent='✓ DONE';b.className='d3-btn d3-done';}if(bn)bn.classList.add('done-d3');}
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.toggle('active',+t.dataset.rd===A.recipeDay));
+}
+
+/* ═══ STATUS CHIPS ═══ */
+function renderChips(){
+  const xp=A.totals.xp;const rank=getRank(xp);
+  document.getElementById('chip-day').textContent=A.isRest?'😴 REST DAY':('DAY '+A.programDay+'/28');
+  document.getElementById('chip-blk').textContent={1:'BLOCK 1 · VOL',2:'BLOCK 2 · ECCENTRIC',3:'BLOCK 3 · POWER'}[A.blockNum];
+  document.getElementById('chip-xp').textContent='⚡ '+xp+' XP';
+  document.getElementById('chip-str').textContent='🔥 '+A.totals.streak+' STREAK';
+  document.getElementById('chip-wat').textContent='💧 '+A.daily.water+'/11';
+  document.getElementById('hdr-rank').textContent=rank.e+' '+rank.name;
+  document.getElementById('hdr-rank').style.color=rank.color;
+  const cs=document.getElementById('chip-sta');
+  if(A.isRest){cs.textContent='✅ REST DAY';cs.style.cssText='background:rgba(34,255,119,.08);border-color:var(--green);color:var(--green)'}
+  else if(A.daily.amFull&&A.daily.pmFull){cs.textContent='💥 DETONATED';cs.style.cssText='background:rgba(255,204,0,.1);border-color:var(--gold);color:var(--gold)'}
+  else if(A.daily.amFull||A.daily.pmFull){cs.textContent='🔥 HALFWAY';cs.style.cssText='background:rgba(255,136,0,.1);border-color:var(--ember);color:var(--ember)'}
+  else{cs.textContent='⚠️ ARMED';cs.style.cssText='background:rgba(255,68,0,.08);border-color:var(--fire);color:var(--fire)'}
+}
+
+/* ═══ TRAINING RENDER ═══ */
+function renderTraining(){
+  const el=document.getElementById('training-content');if(!el)return;
+  if(A.programDay>28){el.innerHTML='<div class="complete-screen"><div class="complete-icon">🏆</div><div class="complete-title">PROGRAM COMPLETE</div><div class="complete-sub">28 days. All 3 blocks. All detonated. Reset start date from the header to run another cycle. LEGEND status confirmed.</div></div>';return;}
+  if(A.isRest){el.innerHTML='<div class="restday"><div class="restday-icon">💤</div><div class="restday-title">FULL SYSTEM SHUTDOWN</div><div class="restday-sub">Sunday is sacred. Your nervous system consolidates this week\'s adaptations during sleep. No training — eat your protocol, stay hydrated, 8 hours. Gains happen in recovery, not during exercise.</div></div>';return;}
+  const blk=BLOCKS[A.blockNum];
+  const pInB=A.programDay-blk.days[0]+1;
+  const bTotal=blk.days[1]-blk.days[0]+1;
+  const pct=Math.min(100,Math.round((pInB/bTotal)*100));
+  const fact=FACTS[A.factIdx];
+  const isMastered=A.factMastery[A.factIdx]||false;
+  const amEx=A.outdoor?(blk.am.out||[]):(blk.am.ind||blk.am.out||[]);
+  const pmEx=blk.pm.ex;
+  const mastPct=Math.round((masteredCount()/FACTS.length)*100);
+  el.innerHTML=`
+<div class="block-banner" style="border-left-color:${blk.color}">
+  <div class="block-title" style="color:${blk.color}">BLOCK ${A.blockNum}: ${blk.name}</div>
+  <div class="block-days">Day ${A.programDay} of 28 · ${pInB}/${bTotal} days in block</div>
+  <div class="prog-label">BLOCK PROGRESS: ${pct}%</div>
+  <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${blk.color}"></div></div>
+</div>
+
+<div class="fact-card-wrap">
+  <div class="fact-card" id="fact-card-${A.factIdx}" onclick="flipFact()">
+    <div class="fact-front">
+      <div class="fact-tag">🔬 FIELD INTEL ${A.factIdx+1}/100${isMastered?' <span class="mastered-badge">★ MASTERED</span>':''}
+        <span class="fact-cycle-hint">TAP TO FLIP ▶</span>
+      </div>
+      <div class="fact-title">${fact.t}</div>
+      <div class="fact-preview">${fact.b.replace(/<[^>]+>/g,'')}</div>
+      <div class="fact-flip-hint">CLICK TO REVEAL FULL INTEL</div>
+      <div class="fact-progress">
+        <span>${masteredCount()}/${FACTS.length} mastered</span>
+        <div class="fact-prog-bar"><div class="fact-prog-fill" style="width:${mastPct}%"></div></div>
+        <span>${mastPct}%</span>
+      </div>
+    </div>
+    <div class="fact-back">
+      <div class="fact-tag">🔬 ${fact.t}</div>
+      <div class="fact-body">${fact.b}</div>
+      <div class="fact-actions">
+        <button class="fact-btn fact-btn-master" onclick="event.stopPropagation();masterFact()">★ MASTERED</button>
+        <button class="fact-btn fact-btn-review" onclick="event.stopPropagation();nextFact()">↻ NEXT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toggle-row">
+  <div class="tog ${A.outdoor?'active':''}" onclick="setOutdoor(true)">🌤️ OUTDOOR TRACK</div>
+  <div class="tog ${!A.outdoor?'active':''}" onclick="setOutdoor(false)">🏠 INDOOR ALT</div>
+</div>
+
+<div class="session-card ${A.daily.amFull?'session-done':''}">
+  <div class="session-hdr">
+    <div><div class="session-title" style="color:var(--fire)">⏰ AM SESSION</div>
+    <div class="session-info">${blk.am.title} · ${blk.am.dur}</div></div>
+    <div class="session-badge ${A.daily.amFull?'badge-done':'badge-armed'}">${A.daily.amFull?'💥 DETONATED':'⚠️ ARMED'}</div>
+  </div>
+  <div class="ex-list" id="am-ex-list">
+    ${amEx.map((e,i)=>exHTML(e,A.daily.amDone[i]||false,'am',i)).join('')}
+  </div>
+  <button class="complete-btn ${A.daily.amFull?'done-btn':(canComplete('am',amEx)?'ready-btn':'')}"
+    ${A.daily.amFull?'disabled':''}
+    onclick="completeSession('am')">
+    ${A.daily.amFull?'✓ SESSION DETONATED':canComplete('am',amEx)?'💥 DETONATE AM SESSION (+50 XP)':'CHECK ALL EXERCISES FIRST'}
+  </button>
+</div>
+
+<div class="timer-card">
+  <div class="timer-label"><div class="timer-blink ${A.timer.running?'on':''}" id="timer-blink"></div>🧨 DETONATION TIMER</div>
+  <div class="timer-display ${A.timer.running?'running':''}" id="timer-display">${fmtTime(A.timer.secs)}</div>
+  <div class="presets">
+    ${[30,45,60,90,120].map(s=>`<div class="preset ${A.timer.preset===s?'act':''}" onclick="setPreset(${s})">${s<60?s+'s':Math.floor(s/60)+'m'+(s%60?s%60+'s':'')}</div>`).join('')}
+  </div>
+  <div class="timer-btns">
+    <button class="tbtn tstart ${A.timer.running?'running':''}" onclick="toggleTimer()">${A.timer.running?'⏸ PAUSE':'▶ START'}</button>
+    <button class="tbtn treset" onclick="resetTimer()">⟳ RESET</button>
+  </div>
+</div>
+
+<div class="session-card ${A.daily.pmFull?'session-done':''}">
+  <div class="session-hdr">
+    <div><div class="session-title" style="color:var(--blue)">🌆 PM SESSION</div>
+    <div class="session-info">${blk.pm.title} · ${blk.pm.dur}</div></div>
+    <div class="session-badge ${A.daily.pmFull?'badge-done':'badge-armed'}">${A.daily.pmFull?'💥 DETONATED':'⚠️ ARMED'}</div>
+  </div>
+  <div class="ex-list" id="pm-ex-list">
+    ${pmEx.map((e,i)=>exHTML(e,A.daily.pmDone[i]||false,'pm',i)).join('')}
+  </div>
+  <button class="complete-btn ${A.daily.pmFull?'done-btn':(canComplete('pm',pmEx)?'ready-btn':'')}"
+    ${A.daily.pmFull?'disabled':''}
+    onclick="completeSession('pm')">
+    ${A.daily.pmFull?'✓ SESSION DETONATED':canComplete('pm',pmEx)?'💥 DETONATE PM SESSION (+50 XP)':'CHECK ALL EXERCISES FIRST'}
+  </button>
+</div>
+<div class="spacer"></div>`;
+}
+
+function exHTML(e,checked,sess,idx){
+  const tmap={speed:'t-speed',strength:'t-strength',core:'t-core',prehab:'t-prehab',stretch:'t-stretch',warmup:'t-warmup',power:'t-power',circuit:'t-circuit'};
+  const tl={speed:'⚡ SPEED',strength:'💪 STRENGTH',core:'⬡ CORE',prehab:'🛡️ PREHAB',stretch:'🌿 STRETCH',warmup:'🔄 WARMUP',power:'💥 POWER',circuit:'🔥 CIRCUIT'};
+  const xp=e.type==='stretch'?5:10;
+  return `<div class="ex-item ${checked?'done':''}" onclick="toggleEx('${sess}',${idx})">
+  <div class="ex-chk">${checked?'✓':''}</div>
+  <div class="ex-body">
+    <div class="ex-name">${e.n}</div>
+    <div class="ex-meta"><span class="tag ${tmap[e.type]||'t-speed'}">${tl[e.type]||e.type}</span><span class="ex-sets">${e.s} × ${e.r}${e.rest?' · REST '+e.rest:''}</span></div>
+    <div class="ex-cue">${e.cue}</div>
+  </div>
+  <div class="ex-xp">+${xp}xp</div>
+</div>`;
+}
+
+function canComplete(sess,exArr){
+  const done=sess==='am'?A.daily.amDone:A.daily.pmDone;
+  if(!done||done.length<exArr.length)return false;
+  return exArr.every((_,i)=>done[i]);
+}
+
+/* ═══ ANKI FACT CARD ═══ */
+function flipFact(){
+  const card=document.getElementById('fact-card-'+A.factIdx);
+  if(card)card.classList.toggle('flipped');
+}
+function masterFact(){
+  while(A.factMastery.length<=A.factIdx)A.factMastery.push(false);
+  A.factMastery[A.factIdx]=true;
+  saveState();
+  // Particle burst
+  const notif=document.getElementById('xp-notif');
+  if(notif){const r=notif.getBoundingClientRect();PC.burst(r.left+r.width/2,r.top+r.height/2,15,['#22ff77','#00ffdd','#ffcc00']);}
+  showXP('★ FACT MASTERED!');
+  nextFact();
+}
+function nextFact(){
+  A.factIdx=(A.factIdx+1)%FACTS.length;
+  renderTraining();
+}
+function cycleFact(){A.factIdx=(A.factIdx+1)%FACTS.length;renderTraining();}
+
+/* ═══ EXERCISE TOGGLE ═══ */
+async function toggleEx(sess,idx){
+  if(sess==='am'&&A.daily.amFull)return;if(sess==='pm'&&A.daily.pmFull)return;
+  const blk=BLOCKS[A.blockNum];
+  const exArr=sess==='am'?(A.outdoor?(blk.am.out||[]):(blk.am.ind||blk.am.out||[])):blk.pm.ex;
+  const doneArr=sess==='am'?A.daily.amDone:A.daily.pmDone;
+  while(doneArr.length<exArr.length)doneArr.push(false);
+  doneArr[idx]=!doneArr[idx];
+  const ex=exArr[idx];const xp=ex.type==='stretch'?5:10;
+  if(doneArr[idx]){A.totals.xp+=xp;showXP('+'+xp+' XP');PC.burst(window.innerWidth-100,80,8);}
+  else A.totals.xp=Math.max(0,A.totals.xp-xp);
+  await saveState();
+  // In-place update
+  const listEl=document.getElementById(sess+'-ex-list');
+  if(listEl){const items=listEl.querySelectorAll('.ex-item');if(items[idx]){items[idx].classList.toggle('done',doneArr[idx]);items[idx].querySelector('.ex-chk').textContent=doneArr[idx]?'✓':'';}}
+  // Update complete button
+  const can=canComplete(sess,exArr);
+  const allBtns=document.querySelectorAll('.complete-btn');
+  const btn=sess==='am'?allBtns[0]:allBtns[1];
+  if(btn&&!btn.disabled){btn.className='complete-btn'+(can?' ready-btn':'');btn.textContent=can?('💥 DETONATE '+sess.toUpperCase()+' SESSION (+50 XP)'):'CHECK ALL EXERCISES FIRST';}
+  renderChips();
+}
+
+async function completeSession(sess){
+  const blk=BLOCKS[A.blockNum];
+  const exArr=sess==='am'?(A.outdoor?(blk.am.out||[]):(blk.am.ind||blk.am.out||[])):blk.pm.ex;
+  if(!canComplete(sess,exArr))return;
+  if(sess==='am')A.daily.amFull=true;else A.daily.pmFull=true;
+  A.totals.xp+=50;
+  showXP('+50 XP — '+sess.toUpperCase()+' DETONATED! 💥');
+  PC.burst(window.innerWidth/2,window.innerHeight/2,40,['#ff4400','#ff8800','#ffcc00','#22ff77','#00ffdd']);
+  if(A.daily.amFull&&A.daily.pmFull){
+    A.totals.xp+=100;
+    setTimeout(()=>{showXP('+100 XP — DOUBLE DETONATION! 🏆');PC.burst(window.innerWidth/2,window.innerHeight/3,60);},1700);
+    const yest=new Date();yest.setDate(yest.getDate()-1);
+    const ys=yest.getFullYear()+'-'+String(yest.getMonth()+1).padStart(2,'0')+'-'+String(yest.getDate()).padStart(2,'0');
+    if(A.totals.lastDate===ys)A.totals.streak++;
+    else if(A.totals.lastDate!==A.today)A.totals.streak=1;
+    A.totals.lastDate=A.today;
+  }
+  await saveState();
+  // Auto-sync to GitHub if PAT set
+  if(A.gh.pat&&A.gh.autoSync){setTimeout(()=>GH.sync(),1000);}
+  renderTraining();renderChips();renderIntel();renderRanks();
+}
+
+/* ═══ TIMER ═══ */
+function setPreset(s){
+  if(A.timer.iv){clearInterval(A.timer.iv);A.timer.iv=null;}A.timer.running=false;A.timer.preset=s;A.timer.secs=s;
+  const d=document.getElementById('timer-display');if(d){d.textContent=fmtTime(s);d.className='timer-display';}
+  const pw=document.querySelector('.presets');if(pw)pw.innerHTML=[30,45,60,90,120].map(sec=>`<div class="preset ${sec===s?'act':''}" onclick="setPreset(${sec})">${sec<60?sec+'s':Math.floor(sec/60)+'m'+(sec%60?sec%60+'s':'')}</div>`).join('');
+  const sb=document.querySelector('.tbtn.tstart');if(sb){sb.textContent='▶ START';sb.classList.remove('running');}
+  const blink=document.getElementById('timer-blink');if(blink)blink.className='timer-blink';
+}
+function toggleTimer(){
+  if(A.timer.running){
+    clearInterval(A.timer.iv);A.timer.iv=null;A.timer.running=false;
+    const d=document.getElementById('timer-display');if(d)d.className='timer-display';
+    const sb=document.querySelector('.tbtn.tstart');if(sb){sb.textContent='▶ START';sb.classList.remove('running');}
+    const blink=document.getElementById('timer-blink');if(blink)blink.className='timer-blink';
+  }else{
+    A.timer.running=true;
+    const d=document.getElementById('timer-display');if(d)d.className='timer-display running';
+    const sb=document.querySelector('.tbtn.tstart');if(sb){sb.textContent='⏸ PAUSE';sb.classList.add('running');}
+    const blink=document.getElementById('timer-blink');if(blink)blink.className='timer-blink on';
+    A.timer.iv=setInterval(()=>{
+      A.timer.secs--;
+      if(A.timer.secs<=0){
+        A.timer.secs=0;clearInterval(A.timer.iv);A.timer.iv=null;A.timer.running=false;
+        const d2=document.getElementById('timer-display');if(d2){d2.textContent='00:00';d2.className='timer-display done-flash';}
+        const sb2=document.querySelector('.tbtn.tstart');if(sb2){sb2.textContent='▶ START';sb2.classList.remove('running');}
+        const blink2=document.getElementById('timer-blink');if(blink2)blink2.className='timer-blink';
+        showXP('REST DONE ⚡ LOAD UP');PC.burst(window.innerWidth/2,window.innerHeight/2,20,['#22ff77','#00ffdd']);
+        setTimeout(()=>{const d3=document.getElementById('timer-display');if(d3&&d3.className.includes('done-flash'))d3.className='timer-display';},3000);return;
+      }
+      const d3=document.getElementById('timer-display');if(d3)d3.textContent=fmtTime(A.timer.secs);
+    },1000);
+  }
+}
+function resetTimer(){
+  if(A.timer.iv){clearInterval(A.timer.iv);A.timer.iv=null;}A.timer.running=false;A.timer.secs=A.timer.preset;
+  const d=document.getElementById('timer-display');if(d){d.textContent=fmtTime(A.timer.preset);d.className='timer-display';}
+  const sb=document.querySelector('.tbtn.tstart');if(sb){sb.textContent='▶ START';sb.classList.remove('running');}
+  const blink=document.getElementById('timer-blink');if(blink)blink.className='timer-blink';
+}
+
+/* ═══ RECIPE RENDER ═══ */
+function selectRecipe(d){A.recipeDay=d;A.daily.recipeDay=d;saveState();renderRecipe(d);document.querySelectorAll('.rtab').forEach(t=>t.classList.toggle('active',+t.dataset.rd===d));}
+function renderRecipe(d){
+  const r=RECIPES[d];if(!r)return;
+  const el=document.getElementById('recipe-content');if(!el)return;
+  el.innerHTML=rcHTML('BREAKFAST',r.bf,d,'bf')+rcHTML('DINNER',r.dn,d,'dn');
+}
+function rcHTML(mtype,meal,day,mk){
+  const key='ing_d'+day+'_'+mk;const ch=A.daily.ingDone[key]||[];
+  const d3html=meal.d3?'<div class="d3-inline">💊 2 DROPS RAQUIFEROL D3 WITH THIS MEAL — on food, with fat, not empty stomach</div>':'';
+  return `<div class="recipe-card"><div class="recipe-hdr">
+    <div class="recipe-meal-type">${mtype}</div>
+    <div class="recipe-name">${meal.name}</div>
+    <div class="macro-row"><span class="macro m-kcal">${meal.m.k} kcal</span><span class="macro m-pro">${meal.m.p}g protein</span><span class="macro m-car">${meal.m.c}g carbs</span><span class="macro m-fat">${meal.m.f}g fat</span><span class="macro m-fib">${meal.m.fi}g fiber</span></div>
+  </div><div class="recipe-body">
+    ${d3html}
+    <div class="rs-title">INGREDIENTS</div>
+    <ul class="ing-list">${meal.ing.map((ig,i)=>`<li class="ing-item ${ch[i]?'used-ing':''}" onclick="toggleIng('${key}',${i},${meal.ing.length})"><div class="ing-chk">${ch[i]?'✓':''}</div><span class="ing-amt">${ig.a}</span><span class="ing-text">${ig.i}</span></li>`).join('')}</ul>
+    <div class="steps-tog" onclick="this.classList.toggle('open')"><span>▶ COOKING PROTOCOL (${meal.steps.length} STEPS)</span><span class="arr">▶</span></div>
+    <div class="steps-content">${meal.steps.map((st,i)=>`<div class="step-item"><div class="step-num">${i+1}</div><div class="step-txt ${st.d?'danger-step':st.w?'warn-step':''}">${st.t}</div></div>`).join('')}</div>
+    <div class="recipe-notes">${meal.notes}</div>
+  </div></div>`;
+}
+async function toggleIng(key,idx,total){
+  if(!A.daily.ingDone[key])A.daily.ingDone[key]=new Array(total).fill(false);
+  A.daily.ingDone[key][idx]=!A.daily.ingDone[key][idx];
+  await saveState();renderRecipe(A.recipeDay);
+}
+
+/* ═══ WATER ═══ */
+function renderWater(){
+  const wEl=document.getElementById('water-glasses');const sEl=document.getElementById('water-stat');if(!wEl||!sEl)return;
+  let h='';for(let i=0;i<11;i++)h+=`<span class="glass ${i<A.daily.water?'full':''}" onclick="setWater(${i+1})">🥛</span>`;
+  wEl.innerHTML=h;
+  const ml=A.daily.water*259;
+  sEl.textContent=`${ml}ml drinking · ~${ml+850}ml total (target 3,700ml)`;
+  sEl.style.color=A.daily.water>=11?'var(--green)':A.daily.water>=7?'var(--gold)':'var(--blue)';
+  document.getElementById('chip-wat').textContent='💧 '+A.daily.water+'/11';
+}
+async function setWater(n){A.daily.water=A.daily.water===n?n-1:n;if(A.daily.water<0)A.daily.water=0;await saveState();renderWater();}
+async function markD3(){
+  A.daily.d3=true;await saveState();
+  const b=document.getElementById('d3-btn');const bn=document.getElementById('d3-banner');
+  if(b){b.textContent='✓ DONE';b.className='d3-btn d3-done';}if(bn)bn.classList.add('done-d3');
+  showXP('💊 D3 LOGGED ✓');
+}
+
+/* ═══ NUTRIENT BARS ═══ */
+function renderNuts(){renderNutCat('macro','nut-macro');renderNutCat('vit','nut-vit');renderNutCat('min','nut-min');}
+function renderNutCat(cat,elId){
+  const el=document.getElementById(elId);if(!el)return;
+  el.innerHTML=NUTS.filter(n=>n.cat===cat).map(n=>{
+    const pct=Math.min(200,Math.round((n.got/n.tgt)*100));
+    const bw=Math.min(100,pct);const cls=pct>150?'n-over':pct>=95?'n-ok':pct>=75?'n-warn':'n-low';
+    return `<div class="nut-row ${cls}"><div class="nut-name">${n.n}${n.note?'*':''}</div><div class="nut-track"><div class="nut-fill" style="width:${bw}%"></div></div><div class="nut-pct">${pct}%</div></div>${n.note?`<div class="nut-note">* ${n.note}</div>`:''}`
+  }).join('');
+}
+function toggleNut(hdr){
+  hdr.classList.toggle('open');
+  const list=hdr.nextElementSibling;if(list)list.style.display=hdr.classList.contains('open')?'block':'none';
+  const arr=hdr.querySelector('.nut-hdr-arr');if(arr)arr.style.transform=hdr.classList.contains('open')?'rotate(90deg)':'rotate(0)';
+}
+
+/* ═══ INTEL TAB ═══ */
+function renderIntel(){
+  document.getElementById('i-day').textContent=A.programDay;
+  document.getElementById('i-blk').textContent='BLOCK '+A.blockNum;
+  document.getElementById('i-blk-sub').textContent={1:'NEUROMUSCULAR VOL',2:'ECCENTRIC OVERLOAD',3:'POWER SYNTHESIS'}[A.blockNum]||'—';
+  document.getElementById('i-xp').textContent=A.totals.xp;
+  document.getElementById('i-str').textContent=A.totals.streak;
+}
+function renderRanks(){
+  const el=document.getElementById('rank-ladder');if(!el)return;
+  const xp=A.totals.xp;const cur=getRank(xp);
+  el.innerHTML=RANKS.map(r=>{
+    const unlocked=xp>=r.xp;const isCur=r.name===cur.name;
+    const next=isCur&&RANKS.indexOf(r)<RANKS.length-1?RANKS[RANKS.indexOf(r)+1].xp:null;
+    return `<div class="rank-row ${isCur?'me':''}"><div class="rank-dot" style="background:${unlocked?r.color:'#252535'}"></div>
+    <div class="rank-name" style="color:${unlocked?r.color:'#363848'}">${r.e} ${r.name}</div>
+    <div class="rank-xp-info">${r.xp} XP${isCur?' ← YOU'+(next?' · '+(next-xp)+' to next':''):!unlocked?' · '+(r.xp-xp)+' away':' ✓'}</div></div>`;
+  }).join('');
+}
+
+/* ═══ MISC ═══ */
+function setOutdoor(v){A.outdoor=v;renderTraining();}
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.toggle('active',el.id==='tab-'+t));
+}
+function showXP(msg){
+  const el=document.getElementById('xp-notif');el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2700);
+}
+
+/* ═══ SAVE STATE ═══ */
+async function saveState(){
+  S.set('daily:'+A.today,A.daily);S.set('totals',A.totals);S.set('factMastery',A.factMastery);
+  // Auto-sync if configured (debounced)
+  if(A.gh.pat&&A.gh.autoSync){clearTimeout(saveState._t);saveState._t=setTimeout(()=>GH.sync(),3000);}
+}
+
+/* ═══ BOOT ═══ */
+document.addEventListener('DOMContentLoaded',()=>init());
+
+</script>
+</body>
+</html>
